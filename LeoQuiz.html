@@ -191,6 +191,36 @@
         </div>
     </div>
 
+    <!-- MODALE TABELLONE PERSONALIZZATO -->
+    <div id="custom-draw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto">
+            <button onclick="closeCustomDrawModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 text-2xl flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-shuffle"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-center text-slate-800 mb-1">Tabellone Personalizzato</h2>
+            <p class="text-center text-slate-500 text-sm mb-5">Scegli quante categorie e, se vuoi, quali. Le domande sono sempre pescate a caso dal database.</p>
+
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Numero di categorie (da 3 a 7)</label>
+            <div id="custom-draw-count" class="grid grid-cols-5 gap-2 mb-5"></div>
+
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Categorie (le non scelte saranno a caso)</label>
+            <div id="custom-draw-categories" class="flex flex-wrap gap-2 mb-4 max-h-64 overflow-y-auto p-1"></div>
+
+            <p id="custom-draw-summary" class="text-sm font-semibold text-slate-600 mb-5"></p>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeCustomDrawModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">Annulla</button>
+                <button onclick="startCustomDraw()" class="py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm btn-3d btn-3d-amber flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-play"></i> Inizia
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODALE CONFERMA USCITA PARTITA -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 animate-pop text-center">
@@ -235,7 +265,8 @@
             2: 'Medio-Facile',
             3: 'Medio',
             4: 'Difficile',
-            5: 'Esperto'
+            5: 'Esperto',
+            6: 'Da campioni'
         };
 
         const TEAM_PRESETS = [
@@ -420,7 +451,7 @@
             {
                 "id": "board-quiz-indovinelli",
                 "title": "Quiz con indovinelli",
-                "description": "Tabellone da 5 categorie × 5 domande.",
+                "description": "Indovinelli da risolvere, canzoni famose, sport, sinonimi e contrari e cinema: una sfida per mettere alla prova ingegno e cultura.",
                 "author": "Sofia",
                 "categories": [
                                 {
@@ -588,7 +619,7 @@
             {
                 "id": "board-quiz-generale",
                 "title": "Quiz generale",
-                "description": "Tabellone da 5 categorie × 5 domande.",
+                "description": "Cultura generale a tutto tondo: cibo, date storiche, spazio e astronomia e personaggi famosi.",
                 "author": "Chat",
                 "categories": [
                                 {
@@ -759,9 +790,9 @@
         DEFAULT_BOARDS.unshift({
             "id": "board-quiz-sofia-codice",
             "title": "Nuovo Quiz",
-            "description": "Tabellone da 5 categorie × 5 domande.",
+            "description": "Un mix di giochi di carte, geografia, cinema e serie TV, scienze e musica per sfidare le squadre.",
             "author": "Sofia",
-            "isCustom": true,
+            "isCustom": false,
             "categories": [
                         {
                                     "name": "Giochi di carte",
@@ -931,6 +962,7 @@
            ========================================================================== */
         let state = {
             boards: [],
+            customDraw: { n: 5, selected: [], list: [] },
             currentView: 'home', // 'home' | 'creator' | 'setup' | 'play' | 'podium'
             soundEnabled: true,
             searchQuery: '',
@@ -1077,17 +1109,17 @@
         /* ==========================================================================
            MODALITÀ QUIZ CASUALE (domande estratte dal database dal server)
            ========================================================================== */
-        async function startRandomQuiz() {
+        async function startDrawnBoard(params, title, description) {
             SFX.click();
             try {
-                const res = await fetch('/api/quiz-casuale', { cache: 'no-store' });
+                const res = await fetch('/api/quiz-casuale?' + params, { cache: 'no-store' });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || 'Errore nel caricamento del database.');
 
-                const randomBoard = {
+                const drawnBoard = {
                     id: 'board-random-' + Date.now(),
-                    title: 'Quiz Casuale',
-                    description: '5 categorie estratte a caso dal database, con una domanda per ciascun punteggio da 1 a 5.',
+                    title,
+                    description,
                     author: 'LeoQuiz',
                     isCustom: false,
                     categories: data.categories.map((cat, index) => ({
@@ -1098,12 +1130,86 @@
                     }))
                 };
                 state.boards = state.boards.filter(board => !String(board.id).startsWith('board-random-'));
-                state.boards.unshift(randomBoard);
-                openSetup(randomBoard.id);
+                state.boards.unshift(drawnBoard);
+                closeCustomDrawModal();
+                openSetup(drawnBoard.id);
             } catch (error) {
                 console.error(error);
                 showToast(error.message || 'Errore nel caricamento del database.', 'error');
             }
+        }
+
+        function startRandomQuiz() {
+            startDrawnBoard('n=5', 'Tabellone Casuale', '5 categorie estratte a caso dal database, con una domanda per ciascun punteggio da 1 a 5.');
+        }
+
+        /* Tabellone personalizzato: l'utente sceglie quante categorie (3-7) e, se vuole, quali;
+           le categorie non scelte e tutte le domande sono pescate a caso dal database. */
+        async function openCustomDrawModal() {
+            SFX.click();
+            try {
+                const res = await fetch('/api/categorie', { cache: 'no-store' });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Impossibile caricare le categorie.');
+                state.customDraw = { n: 5, selected: [], list: data.categorie || [] };
+                renderCustomDrawModal();
+                const modal = document.getElementById('custom-draw-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function closeCustomDrawModal() {
+            const modal = document.getElementById('custom-draw-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setCustomDrawCount(n) {
+            SFX.click();
+            state.customDraw.n = n;
+            state.customDraw.selected = state.customDraw.selected.slice(0, n);
+            renderCustomDrawModal();
+        }
+
+        function toggleCustomDrawCategory(name) {
+            const d = state.customDraw;
+            const idx = d.selected.indexOf(name);
+            if (idx >= 0) {
+                d.selected.splice(idx, 1);
+            } else if (d.selected.length < d.n) {
+                d.selected.push(name);
+            } else {
+                SFX.wrong();
+                showToast(`Hai già scelto ${d.n} categorie: aumenta il numero per sceglierne altre.`, 'info');
+                return;
+            }
+            SFX.click();
+            renderCustomDrawModal();
+        }
+
+        function renderCustomDrawModal() {
+            const d = state.customDraw;
+            const random = d.n - d.selected.length;
+            document.getElementById('custom-draw-count').innerHTML = [3, 4, 5, 6, 7].map(n => `
+                <button type="button" onclick="setCustomDrawCount(${n})" class="py-2.5 rounded-xl font-bold text-sm transition-all ${d.n === n ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${n}</button>
+            `).join('');
+            document.getElementById('custom-draw-categories').innerHTML = d.list.map(cat => {
+                const on = d.selected.includes(cat.nome);
+                return `<button type="button" onclick="toggleCustomDrawCategory(${escapeHtml(JSON.stringify(cat.nome))})" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition-all ${on ? 'bg-amber-400 border-amber-500 text-slate-900 shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">${on ? '<i class="fa-solid fa-check mr-1"></i>' : ''}${escapeHtml(cat.nome)} <span class="opacity-60">(${cat.totale})</span></button>`;
+            }).join('');
+            document.getElementById('custom-draw-summary').textContent = random === 0
+                ? `Giocherai con le ${d.n} categorie scelte: ${d.n * 5} domande.`
+                : `${d.selected.length} scelte, ${random} a caso: ${d.n * 5} domande totali.`;
+        }
+
+        function startCustomDraw() {
+            const d = state.customDraw;
+            const params = new URLSearchParams({ n: d.n });
+            d.selected.forEach(name => params.append('categorie', name));
+            startDrawnBoard(params, 'Tabellone Personalizzato', `${d.n} categorie, ${d.n * 5} domande pescate a caso dal database.`);
         }
 
         async function deleteCustomBoard(boardId, event) {
@@ -1210,7 +1316,7 @@
         }
 
         /* ==========================================================================
-           7. VISTA HOME: LISTA QUESTIONARI (3-5 CATEGORIE x 3-5 DOMANDE)
+           7. VISTA HOME: LISTA TABELLONI
            ========================================================================== */
         function renderHomeView() {
             const filtered = state.boards.filter(b => {
@@ -1233,18 +1339,18 @@
                                 Scegli il Tabellone e <span class="text-amber-300">Sfida gli Amici!</span>
                             </h1>
                             <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
-                                Ogni questionario ha da <strong>3 a 5 categorie</strong> con domande da <strong>1 a 5 punti</strong>.
+                                Ogni tabellone ha da <strong>3 a 7 categorie</strong> con domande di difficoltà crescente.
                             </p>
                         </div>
 
                         <div class="flex flex-wrap sm:flex-nowrap gap-3 w-full lg:w-auto">
                             <button onclick="startRandomQuiz()" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-fuchsia-300 hover:bg-fuchsia-200 text-slate-900 font-extrabold text-sm sm:text-base btn-3d flex items-center justify-center gap-2 whitespace-nowrap">
                                 <i class="fa-solid fa-shuffle"></i>
-                                <span>Quiz Casuale</span>
+                                <span>Tabellone Casuale</span>
                             </button>
-                            <button onclick="navigateTo('creator')" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm sm:text-base btn-3d btn-3d-amber flex items-center justify-center gap-2 whitespace-nowrap">
-                                <i class="fa-solid fa-plus-circle"></i>
-                                <span>Crea Tabellone</span>
+                            <button onclick="openCustomDrawModal()" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm sm:text-base btn-3d btn-3d-amber flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-shuffle"></i>
+                                <span>Tabellone Personalizzato</span>
                             </button>
                         </div>
                     </div>
@@ -1253,11 +1359,13 @@
                 <!-- BARRA DI RICERCA E INFO -->
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-3">
                             <i class="fa-solid fa-table-cells text-indigo-600"></i>
-                            <span>Questionari Disponibili (${filtered.length})</span>
+                            <span>Tabelloni Disponibili (${filtered.length})</span>
+                            <button onclick="navigateTo('creator')" title="Crea il tuo tabellone personalizzato" class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-base flex items-center justify-center shadow-md transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
                         </h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Seleziona un tabellone per configurare le squadre (da 2 a 5)</p>
                     </div>
 
                     <div class="relative w-full sm:w-80">
@@ -1278,7 +1386,7 @@
                         <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 text-3xl flex items-center justify-center mx-auto mb-3">
                             <i class="fa-solid fa-folder-open"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-slate-700 mb-1">Nessun questionario trovato</h3>
+                        <h3 class="text-xl font-bold text-slate-700 mb-1">Nessun tabellone trovato</h3>
                         <p class="text-slate-500 text-sm mb-5">Prova a cambiare parola chiave oppure crea un nuovo tabellone.</p>
                         <button onclick="state.searchQuery=''; renderApp();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Mostra tutti</button>
                     </div>
@@ -1292,7 +1400,6 @@
 
         function renderBoardCard(board) {
             const numCats = board.categories.length;
-            const numQsPerCat = board.categories[0]?.questions.length || 0;
             const totalQuestions = board.categories.reduce((acc, c) => acc + c.questions.length, 0);
             const maxPoints = board.categories.reduce((acc, c) => acc + c.questions.reduce((s, q) => s + q.points, 0), 0);
 
@@ -1309,17 +1416,8 @@
                     <div class="p-6 flex-grow flex flex-col">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold border border-indigo-100">
-                                <i class="fa-solid fa-grid-2"></i> ${numCats} Categorie × ${numQsPerCat} Domande
+                                <i class="fa-solid fa-user"></i> ${escapeHtml(board.author || 'Anonimo')}
                             </span>
-                            ${board.isCustom ? `
-                                <span class="px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-xs font-bold border border-fuchsia-200">
-                                    Creato da te
-                                </span>
-                            ` : `
-                                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
-                                    Ufficiale
-                                </span>
-                            `}
                         </div>
 
                         <h3 class="text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors mb-1.5 line-clamp-1">
@@ -1365,7 +1463,7 @@
         }
 
         /* ==========================================================================
-           8. VISTA CREATORE QUESTIONARI (3-5 CATEGORIE × 3-5 DOMANDE, 1-5 PUNTI)
+           8. VISTA CREATORE TABELLONI (3-7 CATEGORIE × 3-6 DOMANDE, 1-6 PUNTI)
            ========================================================================== */
         function initCreatorState() {
             state.creator = {
@@ -1387,7 +1485,7 @@
                 questions: Array.from({ length: numQuestions }, (_, qIdx) => ({
                     text: '',
                     answer: '',
-                    points: Math.min(5, qIdx + 1)
+                    points: qIdx + 1
                 }))
             };
         }
@@ -1406,7 +1504,7 @@
 
             state.creator.categories.forEach(cat => {
                 while (cat.questions.length < newQs) {
-                    const nextPt = Math.min(5, cat.questions.length + 1);
+                    const nextPt = cat.questions.length + 1;
                     cat.questions.push({ text: '', answer: '', points: nextPt });
                 }
                 if (cat.questions.length > newQs) {
@@ -1439,7 +1537,7 @@
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> Modalità Creatore Questionari
                             </span>
                             <h1 class="text-2xl sm:text-4xl font-bold">Crea il tuo Tabellone Quiz</h1>
-                            <p class="text-purple-100 text-sm mt-1">Imposta da 3 a 5 categorie e da 3 a 5 domande ciascuna (valore da 1 a 5 punti).</p>
+                            <p class="text-purple-100 text-sm mt-1">Imposta da 3 a 7 categorie e da 3 a 6 domande ciascuna (valore da 1 a 6 punti).</p>
                         </div>
                     </div>
 
@@ -1486,19 +1584,19 @@
                         <!-- Selettori 3..5 Categorie e 3..5 Domande -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Numero di Categorie (Min 3 - Max 5)</label>
-                                <div class="grid grid-cols-3 gap-2">
-                                    ${[3, 4, 5].map(n => `
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Numero di Categorie (Min 3 - Max 7)</label>
+                                <div class="grid grid-cols-5 gap-2">
+                                    ${[3, 4, 5, 6, 7].map(n => `
                                         <button type="button" onclick="setCreatorGridSize(${n}, ${c.numQuestions})" class="py-2.5 rounded-xl font-bold text-sm transition-all ${c.numCategories === n ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">
-                                            ${n} Categorie
+                                            ${n}
                                         </button>
                                     `).join('')}
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Domande per Categoria (Min 3 - Max 5)</label>
-                                <div class="grid grid-cols-3 gap-2">
-                                    ${[3, 4, 5].map(n => `
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Domande per Categoria (Min 3 - Max 6)</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    ${[3, 4, 5, 6].map(n => `
                                         <button type="button" onclick="setCreatorGridSize(${c.numCategories}, ${n})" class="py-2.5 rounded-xl font-bold text-sm transition-all ${c.numQuestions === n ? 'bg-fuchsia-600 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">
                                             ${n} Domande
                                         </button>
@@ -1579,10 +1677,10 @@
                                             Domanda #${qIdx + 1}
                                         </span>
 
-                                        <!-- Selettore Difficoltà / Punteggio da 1 a 5 -->
-                                        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
+                                        <!-- Selettore Difficoltà / Punteggio da 1 a 6 -->
+                                        <div class="flex flex-wrap items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
                                             <span class="text-xs font-bold text-slate-500 mr-1">Difficoltà / Punti:</span>
-                                            ${[1, 2, 3, 4, 5].map(pt => `
+                                            ${[1, 2, 3, 4, 5, 6].map(pt => `
                                                 <button type="button" onclick="SFX.click(); state.creator.categories[${c.activeCategoryTab}].questions[${qIdx}].points = ${pt}; renderApp();" class="w-7 h-7 rounded-lg text-xs font-extrabold transition-all ${q.points === pt ? 'bg-amber-400 text-slate-900 shadow-sm scale-105' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
                                                     ${pt}
                                                 </button>
@@ -1664,7 +1762,7 @@
             const newBoard = {
                 id: 'board-' + Date.now(),
                 title: c.title.trim(),
-                description: c.description.trim() || `Tabellone da ${c.numCategories} categorie × ${c.numQuestions} domande.`,
+                description: c.description.trim() || `Sfida su ${c.categories.map(cat => cat.name.trim().toLowerCase()).join(', ')}.`,
                 author: c.author.trim() || 'Creazione Utente',
                 isCustom: true,
                 categories: JSON.parse(JSON.stringify(c.categories))
@@ -1902,7 +2000,7 @@
 
                 <!-- TABELLONE DI GIOCO (GRIGLIA CATEGORIE x DOMANDE) -->
                 <div class="overflow-x-auto pb-4">
-                    <div class="min-w-[680px] grid gap-3" style="grid-template-columns: repeat(${numCats}, minmax(0, 1fr));">
+                    <div class="grid gap-3" style="min-width: ${Math.max(680, numCats * 130)}px; grid-template-columns: repeat(${numCats}, minmax(0, 1fr));">
                         <!-- Intestazioni Categorie -->
                         ${board.categories.map(cat => {
                             const theme = CATEGORY_THEMES.find(t => t.id === cat.themeId) || CATEGORY_THEMES[0];

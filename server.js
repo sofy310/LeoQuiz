@@ -54,16 +54,48 @@ async function pickQuestions(catId, points) {
   return out;
 }
 
-// Quiz casuale: 5 categorie a caso, una domanda per ciascun punteggio 1-5.
+// Categorie utilizzabili nei tabelloni: quelle con almeno una domanda per ogni punteggio 1-5.
+app.get('/api/categorie', async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT c.nome, count(d.id)::int AS totale
+       FROM categorie c JOIN domande d ON d.categoria_id = c.id AND d.punteggio BETWEEN 1 AND 5
+       GROUP BY c.id HAVING count(DISTINCT d.punteggio) = 5
+       ORDER BY c.nome`);
+    res.json({ categorie: rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Errore nella lettura delle categorie.' });
+  }
+});
+
+// Tabellone pescato dal database: ?n=5 (da 3 a 7 categorie) e, facoltativo, categorie=A&categorie=B
+// per scegliere quali categorie usare. Le restanti sono a caso. Una domanda per ogni punteggio 1-5.
 app.get('/api/quiz-casuale', async (req, res) => {
   try {
-    const { rows: cats } = await pool.query(
+    const chosen = [...new Set([].concat(req.query.categorie || []).map(String))];
+    const n = req.query.n === undefined ? 5 : Number(req.query.n);
+    if (!Number.isInteger(n) || n < 3 || n > 7) return res.status(400).json({ error: 'Il numero di categorie deve essere da 3 a 7.' });
+    if (chosen.length > n) return res.status(400).json({ error: 'Hai scelto più categorie del numero richiesto.' });
+
+    const eligible = (names, exclude, limit) => pool.query(
       `SELECT c.id, c.nome FROM categorie c
        JOIN domande d ON d.categoria_id = c.id AND d.punteggio BETWEEN 1 AND 5
+       WHERE c.nome = ANY($1::text[]) AND c.nome <> ALL($2::text[])
        GROUP BY c.id HAVING count(DISTINCT d.punteggio) = 5
-       ORDER BY random() LIMIT 5`);
-    if (cats.length < 5) {
-      return res.status(422).json({ error: 'Servono almeno 5 categorie, ciascuna con una domanda per ogni punteggio da 1 a 5.' });
+       ORDER BY random() LIMIT $3`, [names, exclude, limit]);
+
+    let cats = [];
+    if (chosen.length) {
+      cats = (await eligible(chosen, [], chosen.length)).rows;
+      if (cats.length !== chosen.length) return res.status(400).json({ error: 'Una delle categorie scelte non è disponibile.' });
+    }
+    if (cats.length < n) {
+      const all = (await pool.query('SELECT nome FROM categorie')).rows.map((r) => r.nome);
+      cats = cats.concat((await eligible(all, chosen, n - cats.length)).rows);
+    }
+    if (cats.length < n) {
+      return res.status(422).json({ error: `Nel database non ci sono ${n} categorie con una domanda per ogni punteggio da 1 a 5.` });
     }
     const categories = [];
     for (const c of cats) {
@@ -72,7 +104,7 @@ app.get('/api/quiz-casuale', async (req, res) => {
     res.json({ categories });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Errore nella generazione del quiz.' });
+    res.status(500).json({ error: 'Errore nella generazione del tabellone.' });
   }
 });
 
@@ -80,16 +112,16 @@ app.get('/api/quiz-casuale', async (req, res) => {
 const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
 
 function validateCategories(cats) {
-  if (!Array.isArray(cats) || cats.length < 1 || cats.length > 10) return null;
+  if (!Array.isArray(cats) || cats.length < 3 || cats.length > 7) return null;
   const out = [];
   for (const c of cats) {
-    if (!c || !Array.isArray(c.questions) || c.questions.length < 1 || c.questions.length > 10) return null;
+    if (!c || !Array.isArray(c.questions) || c.questions.length < 3 || c.questions.length > 6) return null;
     const name = str(c.name, 80);
     if (!name) return null;
     const questions = [];
     for (const q of c.questions) {
       const text = str(q && q.text, 1000), answer = str(q && q.answer, 1000), points = Number(q && q.points);
-      if (!text || !answer || !Number.isFinite(points) || points < 0 || points > 1000) return null;
+      if (!text || !answer || !Number.isInteger(points) || points < 1 || points > 6) return null;
       questions.push({ text, answer, points });
     }
     out.push({ name, themeId: str(c.themeId, 40), icon: str(c.icon, 60), questions });
