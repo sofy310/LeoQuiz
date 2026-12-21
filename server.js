@@ -1,48 +1,144 @@
 const express = require('express');
-const fs = require('fs').promises;
 const path = require('path');
+const crypto = require('crypto');
+const rateLimit = require('express-rate-limit');
+const { Pool } = require('pg');
 
 const app = express();
-const PORT = 3000;
-const DB_PATH = path.join(__dirname, 'domande.json');
+const PORT = process.env.PORT || 3000;
+const WRITE_PASSWORD = process.env.WRITE_PASSWORD;
 
-app.use(express.json());
-app.use(express.static(__dirname));
+if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL non impostata.');
+if (!WRITE_PASSWORD) throw new Error('WRITE_PASSWORD non impostata.');
 
-app.post('/api/domande', async (req, res) => {
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined
+});
+
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '300kb' }));
+
+// Servo solo l'HTML, nessun altro file della cartella.
+const HTML_FILE = 'LeoQuiz_con_quiz_casuale.html';
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, HTML_FILE)));
+app.get('/' + HTML_FILE, (req, res) => res.sendFile(path.join(__dirname, HTML_FILE)));
+
+function passwordOk(given) {
+  const a = crypto.createHash('sha256').update(String(given || '')).digest();
+  const b = crypto.createHash('sha256').update(WRITE_PASSWORD).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+const writeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Troppe richieste, riprova tra qualche minuto.' }
+});
+
+// Estrae una domanda a caso per ciascun punteggio richiesto (senza ripetizioni).
+async function pickQuestions(catId, points) {
+  const used = [], out = [];
+  for (const p of points) {
+    const { rows } = await pool.query(
+      `SELECT id, testo, risposta FROM domande
+       WHERE categoria_id = $1 AND punteggio = $2 AND id <> ALL($3::int[])
+       ORDER BY random() LIMIT 1`, [catId, p, used]);
+    if (!rows.length) return null;
+    used.push(rows[0].id);
+    out.push({ text: rows[0].testo, answer: rows[0].risposta, points: p });
+  }
+  return out;
+}
+
+// Quiz casuale: 5 categorie a caso, una domanda per ciascun punteggio 1-5.
+app.get('/api/quiz-casuale', async (req, res) => {
   try {
-    const { categoria, punteggio, domanda, rispostaCorretta, fonteQuiz } = req.body;
-    const pts = Number(punteggio);
-
-    if (!categoria || !domanda || !rispostaCorretta || ![1, 2, 3, 4, 5].includes(pts)) {
-      return res.status(400).json({ error: 'Dati non validi. Verifica categoria, punteggio (1-5), domanda e risposta.' });
+    const { rows: cats } = await pool.query(
+      `SELECT c.id, c.nome FROM categorie c
+       JOIN domande d ON d.categoria_id = c.id AND d.punteggio BETWEEN 1 AND 5
+       GROUP BY c.id HAVING count(DISTINCT d.punteggio) = 5
+       ORDER BY random() LIMIT 5`);
+    if (cats.length < 5) {
+      return res.status(422).json({ error: 'Servono almeno 5 categorie, ciascuna con una domanda per ogni punteggio da 1 a 5.' });
     }
-
-    const raw = await fs.readFile(DB_PATH, 'utf8');
-    const db = JSON.parse(raw);
-
-    const targetCat = (db.categorie || []).find((c) => c.nome === categoria);
-    if (!targetCat) {
-      return res.status(404).json({ error: 'Categoria non trovata in domande.json.' });
+    const categories = [];
+    for (const c of cats) {
+      categories.push({ name: c.nome, questions: await pickQuestions(c.id, [1, 2, 3, 4, 5]) });
     }
-
-    const nuovaDomanda = {
-      domanda: String(domanda).trim(),
-      rispostaCorretta: String(rispostaCorretta).trim(),
-      punteggio: pts,
-      fonteQuiz: String(fonteQuiz || 'Aggiunta Utente').trim()
-    };
-
-    targetCat.domande.push(nuovaDomanda);
-    await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2) + '\n', 'utf8');
-
-    res.json({ ok: true, db, domanda: nuovaDomanda });
+    res.json({ categories });
   } catch (err) {
-    console.error('Errore salvataggio domande.json:', err);
-    res.status(500).json({ error: 'Errore durante il salvataggio in domande.json.' });
+    console.error(err);
+    res.status(500).json({ error: 'Errore nella generazione del quiz.' });
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`LeoQuiz attivo su http://localhost:${PORT}/LeoQuiz_con_quiz_casuale.html`);
+// ---------- Tabelle personalizzate ----------
+const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+
+function validateCategories(cats) {
+  if (!Array.isArray(cats) || cats.length < 1 || cats.length > 10) return null;
+  const out = [];
+  for (const c of cats) {
+    if (!c || !Array.isArray(c.questions) || c.questions.length < 1 || c.questions.length > 10) return null;
+    const name = str(c.name, 80);
+    if (!name) return null;
+    const questions = [];
+    for (const q of c.questions) {
+      const text = str(q && q.text, 1000), answer = str(q && q.answer, 1000), points = Number(q && q.points);
+      if (!text || !answer || !Number.isFinite(points) || points < 0 || points > 1000) return null;
+      questions.push({ text, answer, points });
+    }
+    out.push({ name, themeId: str(c.themeId, 40), icon: str(c.icon, 60), questions });
+  }
+  return out;
+}
+
+const rowToBoard = (r) => ({
+  id: r.id, title: r.titolo, description: r.descrizione, author: r.autore,
+  isCustom: true, categories: r.categorie
 });
+
+app.get('/api/boards', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM tabelle ORDER BY creata_il DESC LIMIT 500');
+    res.json({ boards: rows.map(rowToBoard) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Errore nella lettura delle tabelle.' });
+  }
+});
+
+app.post('/api/boards', writeLimiter, async (req, res) => {
+  try {
+    if (!passwordOk(req.get('x-password'))) return res.status(401).json({ error: 'Password errata.' });
+    const b = req.body || {};
+    const titolo = str(b.title, 120);
+    const categorie = validateCategories(b.categories);
+    if (!titolo || !categorie) return res.status(400).json({ error: 'Tabella non valida.' });
+    const id = crypto.randomBytes(5).toString('base64url');
+    const { rows } = await pool.query(
+      'INSERT INTO tabelle (id, titolo, descrizione, autore, categorie) VALUES ($1,$2,$3,$4,$5) RETURNING *',
+      [id, titolo, str(b.description, 500), str(b.author, 80) || 'Creazione Utente', JSON.stringify(categorie)]);
+    res.json({ ok: true, board: rowToBoard(rows[0]) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Errore durante il salvataggio della tabella.' });
+  }
+});
+
+app.delete('/api/boards/:id', writeLimiter, async (req, res) => {
+  try {
+    if (!passwordOk(req.get('x-password'))) return res.status(401).json({ error: 'Password errata.' });
+    const r = await pool.query('DELETE FROM tabelle WHERE id = $1', [req.params.id]);
+    if (!r.rowCount) return res.status(404).json({ error: 'Tabella non trovata.' });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Errore durante l\'eliminazione.' });
+  }
+});
+
+app.listen(PORT, () => console.log(`LeoQuiz attivo sulla porta ${PORT}`));

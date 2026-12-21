@@ -147,11 +147,6 @@
                     <span class="hidden sm:inline">Importa</span>
                 </button>
 
-                <button onclick="openAddQuestionModal()" title="Aggiungi una nuova domanda al database" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition-colors">
-                    <i class="fa-solid fa-plus-circle"></i>
-                    <span class="hidden sm:inline">+ Domanda</span>
-                </button>
-
                 <button onclick="copyShareLink('creator')" title="Copia link riservato ai creatori di questionari" class="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-fuchsia-200 text-xs font-bold transition-colors">
                     <i class="fa-solid fa-link"></i>
                     <span>Link Creatore</span>
@@ -301,71 +296,11 @@
         </div>
     </div>
 
-    <!-- MODALE AGGIUNGI DOMANDA AL DATABASE -->
-    <div id="add-question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto">
-            <button onclick="closeAddQuestionModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 text-2xl flex items-center justify-center mx-auto mb-3">
-                <i class="fa-solid fa-database"></i>
-            </div>
-
-            <h2 class="text-2xl font-bold text-center text-slate-800 mb-1">Aggiungi al Database</h2>
-            <p class="text-center text-slate-500 text-sm mb-5">La domanda verrà salvata direttamente in <strong>domande.json</strong> tramite il server locale.</p>
-
-            <div class="space-y-4">
-                <!-- Categoria -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria *</label>
-                    <select id="add-q-category" class="w-full p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700">
-                    </select>
-                </div>
-
-                <!-- Punteggio da 1 a 5 -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Difficoltà / Punteggio *</label>
-                    <select id="add-q-points" class="w-full p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700">
-                        <option value="1">1 Punto (Facile)</option>
-                        <option value="2">2 Punti (Medio-Facile)</option>
-                        <option value="3">3 Punti (Medio)</option>
-                        <option value="4">4 Punti (Difficile)</option>
-                        <option value="5">5 Punti (Esperto)</option>
-                    </select>
-                </div>
-
-                <!-- Testo domanda -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Domanda *</label>
-                    <textarea id="add-q-text" rows="2" placeholder="Scrivi qui la domanda..." class="w-full p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-500 focus:bg-white focus:outline-none text-sm font-medium text-slate-700"></textarea>
-                </div>
-
-                <!-- Risposta corretta -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1.5">Risposta Corretta *</label>
-                    <input id="add-q-answer" type="text" placeholder="Scrivi qui la risposta esatta..." class="w-full p-3 rounded-2xl bg-emerald-50/40 border-2 border-emerald-200 focus:border-emerald-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800">
-                </div>
-
-                <!-- Azioni -->
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button onclick="closeAddQuestionModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
-                        Annulla
-                    </button>
-                    <button onclick="saveNewQuestionToDatabase()" class="py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm btn-3d btn-3d-amber flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-check"></i> Conferma & Salva
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- JAVASCRIPT APPLICAZIONE -->
     <script>
         /* ==========================================================================
            1. COSTANTI, PALETTE COLORI, SQUADRE & QUESTIONARI PREDEFINITI
            ========================================================================== */
-        const STORAGE_KEY_BOARDS = 'leoquiz_boards_v3';
 
         const CATEGORY_THEMES = [
             { id: 'amber', name: 'Arancio Solare', headerBg: 'from-amber-400 to-orange-500', tileBg: 'from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-amber-300 text-amber-900', badgeBg: 'bg-amber-100 text-amber-800 border-amber-200', icon: 'fa-sun' },
@@ -1087,7 +1022,6 @@
            ========================================================================== */
         let state = {
             boards: [],
-            questionDatabase: null,
             currentView: 'home', // 'home' | 'creator' | 'setup' | 'play' | 'podium'
             soundEnabled: true,
             searchQuery: '',
@@ -1309,148 +1243,73 @@
         /* ==========================================================================
            5. PERSISTENZA LOCALSTORAGE & GESTIONE URL
            ========================================================================== */
-        function loadBoards() {
-            const saved = localStorage.getItem(STORAGE_KEY_BOARDS);
+        function getWritePassword(force = false) {
+            let pw = force ? null : sessionStorage.getItem('leoquiz-pw');
+            if (!pw) {
+                pw = window.prompt('Password di scrittura del database:');
+                if (!pw) return null;
+            }
+            return pw;
+        }
+
+        async function apiWrite(url, method, body) {
+            const pw = getWritePassword();
+            if (!pw) throw new Error('Operazione annullata: password mancante.');
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'x-password': pw },
+                body: body ? JSON.stringify(body) : undefined
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 401) sessionStorage.removeItem('leoquiz-pw');
+            if (!res.ok) throw new Error(data.error || 'Operazione fallita.');
+            sessionStorage.setItem('leoquiz-pw', pw);
+            return data;
+        }
+
+        async function loadBoards() {
             let customBoards = [];
-            if (saved) {
-                try {
-                    customBoards = JSON.parse(saved);
-                } catch (e) {
-                    customBoards = [];
-                }
+            try {
+                const res = await fetch('/api/boards', { cache: 'no-store' });
+                if (res.ok) customBoards = (await res.json()).boards || [];
+            } catch (e) {
+                console.error('Impossibile caricare le tabelle dal database', e);
             }
             state.boards = [...customBoards, ...DEFAULT_BOARDS];
         }
 
-        function saveCustomBoard(board) {
+        async function saveCustomBoard(board) {
             const existing = isDuplicateBoard(board);
             if (existing) return existing;
-
-            const saved = localStorage.getItem(STORAGE_KEY_BOARDS);
-            let customBoards = saved ? JSON.parse(saved) : [];
-            customBoards.unshift(board);
-            localStorage.setItem(STORAGE_KEY_BOARDS, JSON.stringify(customBoards));
-            loadBoards();
-            return board;
+            const data = await apiWrite('/api/boards', 'POST', {
+                title: board.title, description: board.description,
+                author: board.author, categories: board.categories
+            });
+            await loadBoards();
+            return data.board;
         }
 
         /* ==========================================================================
-           DATABASE DOMANDE JSON + MODALITÀ QUIZ CASUALE
-           Il file domande.json deve trovarsi nella stessa cartella dell'HTML.
-           Ogni categoria deve avere almeno una domanda per ciascun punteggio 1-5.
+           MODALITÀ QUIZ CASUALE (domande estratte dal database dal server)
            ========================================================================== */
-        async function loadQuestionDatabase() {
-            const response = await fetch('./domande.json', { cache: 'no-store' });
-            if (!response.ok) throw new Error('Impossibile caricare domande.json (HTTP ' + response.status + ').');
-            const data = await response.json();
-            if (!data || !Array.isArray(data.categorie)) throw new Error('Il formato di domande.json non è valido.');
-            state.questionDatabase = data;
-            return data;
-        }
-
-        async function openAddQuestionModal() {
-            SFX.click();
-            try {
-                const db = state.questionDatabase || await loadQuestionDatabase();
-                const select = document.getElementById('add-q-category');
-                select.innerHTML = (db.categorie || [])
-                    .map(cat => `<option value="${escapeHtml(cat.nome)}">${escapeHtml(cat.nome)}</option>`)
-                    .join('');
-
-                document.getElementById('add-q-points').value = '1';
-                document.getElementById('add-q-text').value = '';
-                document.getElementById('add-q-answer').value = '';
-
-                const modal = document.getElementById('add-question-modal');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            } catch (err) {
-                showToast(err.message || 'Impossibile caricare le categorie dal database.', 'error');
-            }
-        }
-
-        function closeAddQuestionModal() {
-            const modal = document.getElementById('add-question-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function saveNewQuestionToDatabase() {
-            const categoria = document.getElementById('add-q-category').value;
-            const punteggio = Number(document.getElementById('add-q-points').value);
-            const domanda = document.getElementById('add-q-text').value.trim();
-            const rispostaCorretta = document.getElementById('add-q-answer').value.trim();
-
-            if (!categoria || !domanda || !rispostaCorretta) {
-                SFX.wrong();
-                showToast('Compila categoria, domanda e risposta corretta!', 'error');
-                return;
-            }
-
-            try {
-                const res = await fetch('/api/domande', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        categoria,
-                        punteggio,
-                        domanda,
-                        rispostaCorretta,
-                        fonteQuiz: 'Aggiunta Utente'
-                    })
-                });
-
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Salvataggio fallito.');
-
-                state.questionDatabase = data.db;
-                SFX.correct();
-                showToast(`Salvato in domande.json ("${categoria}", ${punteggio} pt)!`, 'success');
-                closeAddQuestionModal();
-            } catch (err) {
-                SFX.wrong();
-                showToast(err.message || 'Errore di rete verso /api/domande.', 'error');
-            }
-        }
-
-        function shuffleArray(items) {
-            const copy = items.slice();
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
         async function startRandomQuiz() {
             SFX.click();
             try {
-                const db = state.questionDatabase || await loadQuestionDatabase();
-                const eligible = (db.categorie || []).map(cat => {
-                    const questions = Array.isArray(cat.domande) ? cat.domande : [];
-                    const byPoints = {};
-                    for (let points = 1; points <= 5; points++) {
-                        byPoints[points] = questions.filter(q => Number(q.punteggio) === points && String(q.domanda || '').trim() && String(q.rispostaCorretta || '').trim());
-                    }
-                    return { cat, byPoints };
-                }).filter(item => [1, 2, 3, 4, 5].every(points => item.byPoints[points].length > 0));
+                const res = await fetch('/api/quiz-casuale', { cache: 'no-store' });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Errore nel caricamento del database.');
 
-                if (eligible.length < 5) throw new Error('Servono almeno 5 categorie, ciascuna con una domanda per ogni punteggio da 1 a 5.');
-                const chosen = shuffleArray(eligible).slice(0, 5);
                 const randomBoard = {
                     id: 'board-random-' + Date.now(),
                     title: 'Quiz Casuale',
                     description: '5 categorie estratte a caso dal database, con una domanda per ciascun punteggio da 1 a 5.',
                     author: 'LeoQuiz',
                     isCustom: false,
-                    categories: chosen.map((item, index) => ({
-                        name: String(item.cat.nome || 'Categoria').trim(),
+                    categories: data.categories.map((cat, index) => ({
+                        name: cat.name,
                         themeId: CATEGORY_THEMES[index % CATEGORY_THEMES.length].id,
                         icon: CATEGORY_ICONS[index % CATEGORY_ICONS.length],
-                        questions: [1, 2, 3, 4, 5].map(points => {
-                            const selected = shuffleArray(item.byPoints[points])[0];
-                            return { text: selected.domanda, answer: selected.rispostaCorretta, points };
-                        })
+                        questions: cat.questions
                     }))
                 };
                 state.boards = state.boards.filter(board => !String(board.id).startsWith('board-random-'));
@@ -1462,16 +1321,18 @@
             }
         }
 
-        function deleteCustomBoard(boardId, event) {
+        async function deleteCustomBoard(boardId, event) {
             event.stopPropagation();
-            const saved = localStorage.getItem(STORAGE_KEY_BOARDS);
-            if (!saved) return;
-            let customBoards = JSON.parse(saved).filter(b => b.id !== boardId);
-            localStorage.setItem(STORAGE_KEY_BOARDS, JSON.stringify(customBoards));
-            loadBoards();
-            SFX.click();
-            showToast('Tabellone personalizzato eliminato', 'info');
-            renderApp();
+            try {
+                await apiWrite('/api/boards/' + encodeURIComponent(boardId), 'DELETE');
+                await loadBoards();
+                SFX.click();
+                showToast('Tabellone eliminato', 'info');
+                renderApp();
+            } catch (err) {
+                SFX.wrong();
+                showToast(err.message, 'error');
+            }
         }
 
         function getBaseUrl() {
@@ -1798,31 +1659,6 @@
             renderApp();
         }
 
-        function fillSampleCreatorData() {
-            SFX.click();
-            if (!state.creator.title.trim()) {
-                state.creator.title = 'Super Sfida Serale';
-            }
-            if (!state.creator.description.trim()) {
-                state.creator.description = 'Questionario personalizzato pronto per una sfida a squadre!';
-            }
-            const sampleCatNames = ['Cultura Generale', 'Cinema & TV', 'Musica', 'Geografia', 'Curiosità'];
-            state.creator.categories.forEach((cat, cIdx) => {
-                if (!cat.name.trim()) {
-                    cat.name = sampleCatNames[cIdx] || `Categoria ${cIdx + 1}`;
-                }
-                cat.questions.forEach((q, qIdx) => {
-                    if (!q.text.trim()) {
-                        q.text = `Domanda #${qIdx + 1} di ${cat.name} (valore ${q.points} ${q.points === 1 ? 'punto' : 'punti'})?`;
-                    }
-                    if (!q.answer.trim()) {
-                        q.answer = `Risposta corretta #${qIdx + 1} per ${cat.name}`;
-                    }
-                });
-            });
-            showToast('Campi vuoti compilati con esempi!', 'info');
-            renderApp();
-        }
 
         function renderCreatorView() {
             const c = state.creator;
@@ -1844,9 +1680,6 @@
                             <h1 class="text-2xl sm:text-4xl font-bold">Crea il tuo Tabellone Quiz</h1>
                             <p class="text-purple-100 text-sm mt-1">Imposta da 3 a 5 categorie e da 3 a 5 domande ciascuna (valore da 1 a 5 punti).</p>
                         </div>
-                        <button onclick="fillSampleCreatorData()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 shrink-0">
-                            <i class="fa-solid fa-bolt"></i> Compila Esempi Mancanti
-                        </button>
                     </div>
 
                     <!-- STEP 1: DETTAGLI E DIMENSIONI GRIGLIA -->
@@ -2076,8 +1909,16 @@
                 categories: JSON.parse(JSON.stringify(c.categories))
             };
 
-            saveCustomBoard(newBoard);
+            let saved;
+            try {
+                saved = await saveCustomBoard(newBoard);
+            } catch (err) {
+                SFX.wrong();
+                showToast(err.message, 'error');
+                return;
+            }
             const code = await encodeBoardToCode(newBoard);
+            showToast('Tabella salvata! Link: ' + getBaseUrl() + '?quiz=' + saved.id, 'success');
 
             SFX.fanfare();
             launchConfetti();
@@ -2731,9 +2572,16 @@
             reader.readAsText(file);
         }
 
-        function confirmImportBoard() {
+        async function confirmImportBoard() {
             if (!state.parsedImportBoard) return;
-            const saved = saveCustomBoard(state.parsedImportBoard);
+            let saved;
+            try {
+                saved = await saveCustomBoard(state.parsedImportBoard);
+            } catch (err) {
+                SFX.wrong();
+                showToast(err.message, 'error');
+                return;
+            }
             SFX.correct();
             closeImportModal();
             showToast(`"${saved.title}" importato nella tua libreria!`, 'success');
@@ -2853,8 +2701,8 @@
         /* ==========================================================================
            15. AVVIO APPLICAZIONE
            ========================================================================== */
-        window.addEventListener('DOMContentLoaded', () => {
-            loadBoards();
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadBoards();
             handleInitialRoute();
         });
     </script>

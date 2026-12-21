@@ -31,7 +31,7 @@
         },
         {
           "domanda": "Qual è il punteggio massimo della Flor nel truco argentino? e il minimo?",
-          "rispostaCorretta": "Il massimo si ottiene avendo 7, 6 e 5 dello stesso seme (48). Il minimo è 30 (3 figure).nimo",
+          "rispostaCorretta": "Il massimo si ottiene avendo 7, 6 e 5 dello stesso seme (48). Il minimo è 30 (3 figure).",
           "punteggio": 5,
           "fonteQuiz": "Nuovo Quiz"
         }
@@ -99,6 +99,126 @@
           "rispostaCorretta": "Africa (attraversata sia dall’equatore sia dal meridiano di Greenwich)",
           "punteggio": 5,
           "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Qual è la capitale della Francia?",
+          "rispostaCorretta": "Parigi.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il continente più grande per estensione?",
+          "rispostaCorretta": "L'Asia.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la montagna più alta del mondo sul livello del mare?",
+          "rispostaCorretta": "L'Everest.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il più grande deserto caldo del mondo?",
+          "rispostaCorretta": "Il Sahara.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la capitale dell'Australia?",
+          "rispostaCorretta": "Canberra.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il fiume più lungo d'Italia?",
+          "rispostaCorretta": "Il Po.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Su quale fiume sorge Londra?",
+          "rispostaCorretta": "Il Tamigi.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale mare separa l'Italia dalla Croazia?",
+          "rispostaCorretta": "Il mare Adriatico.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la capitale del Brasile?",
+          "rispostaCorretta": "Brasilia.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il lago più grande dell'Africa?",
+          "rispostaCorretta": "Il lago Vittoria.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale stretto separa la Spagna dal Marocco, collegando Mediterraneo e Atlantico?",
+          "rispostaCorretta": "Lo stretto di Gibilterra.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la capitale della Turchia?",
+          "rispostaCorretta": "Ankara.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la capitale del Kazakistan?",
+          "rispostaCorretta": "Astana.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Come si chiama il punto più profondo degli oceani?",
+          "rispostaCorretta": "La Fossa delle Marianne (Challenger Deep).",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Di quale paese Ulan Bator è la capitale?",
+          "rispostaCorretta": "La Mongolia.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale fiume attraversa la città di Baghdad?",
+          "rispostaCorretta": "Il Tigri.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la capitale del Burkina Faso?",
+          "rispostaCorretta": "Ouagadougou.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il lago più profondo del mondo?",
+          "rispostaCorretta": "Il lago Bajkal (Russia).",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è lo stato degli Stati Uniti più piccolo per superficie?",
+          "rispostaCorretta": "Rhode Island.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale stretto separa l'Asia dal Nord America?",
+          "rispostaCorretta": "Lo stretto di Bering.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
         }
       ]
     },
@@ -135,7 +255,7 @@
           "punteggio": 5,
           "fonteQuiz": "Nuovo Quiz"
         },
-                {
+        {
           "domanda": "Qual è stato il primo lungometraggio animato prodotto da Walt Disney?",
           "rispostaCorretta": "Biancaneve e i sette nani (1937).",
           "punteggio": 1,
@@ -164,6 +284,126 @@
           "rispostaCorretta": "La vita è bella, di Roberto Benigni.",
           "punteggio": 5,
           "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Come si chiama il leone protagonista de Il re leone?",
+          "rispostaCorretta": "Simba.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Come si chiama la ragazzina con poteri telecinetici in Stranger Things?",
+          "rispostaCorretta": "Eleven (Undici).",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale film d'animazione Disney contiene la canzone \"Let It Go\" (\"Libera sono\")?",
+          "rispostaCorretta": "Frozen - Il regno di ghiaccio.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale attore interpreta Jack Sparrow nella saga dei Pirati dei Caraibi?",
+          "rispostaCorretta": "Johnny Depp.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In Matrix, di che colore è la pillola che fa restare nel mondo dell'illusione?",
+          "rispostaCorretta": "Blu.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Come si chiama il bar frequentato dai protagonisti della serie Friends?",
+          "rispostaCorretta": "Central Perk.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi ha diretto Titanic (1997)?",
+          "rispostaCorretta": "James Cameron.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale attore interpreta Iron Man (Tony Stark) nel Marvel Cinematic Universe?",
+          "rispostaCorretta": "Robert Downey Jr.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale regista ha diretto Pulp Fiction (1994)?",
+          "rispostaCorretta": "Quentin Tarantino.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In Breaking Bad, qual è il vero nome di \"Heisenberg\"?",
+          "rispostaCorretta": "Walter White.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale film del 1994 contiene la frase \"La vita è come una scatola di cioccolatini\"?",
+          "rispostaCorretta": "Forrest Gump.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi ha diretto la trilogia cinematografica de Il Signore degli Anelli (2001-2003)?",
+          "rispostaCorretta": "Peter Jackson.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi ha diretto 2001: Odissea nello spazio (1968)?",
+          "rispostaCorretta": "Stanley Kubrick.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale serie TV ha come protagonista il pubblicitario Don Draper?",
+          "rispostaCorretta": "Mad Men.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale attore ha interpretato Joker ne Il cavaliere oscuro (2008) ed è stato premiato con l'Oscar postumo?",
+          "rispostaCorretta": "Heath Ledger.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In quale città americana è ambientata la serie TV The Wire?",
+          "rispostaCorretta": "Baltimora.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi ha diretto il film 8½ (1963)?",
+          "rispostaCorretta": "Federico Fellini.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale film di Akira Kurosawa del 1954 ha ispirato il western I magnifici sette?",
+          "rispostaCorretta": "I sette samurai.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il titolo del romanzo di Philip K. Dick da cui è tratto Blade Runner?",
+          "rispostaCorretta": "Ma gli androidi sognano pecore elettriche? (in italiano anche Il cacciatore di androidi).",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale attore ha vinto tre Oscar come miglior attore protagonista, record assoluto?",
+          "rispostaCorretta": "Daniel Day-Lewis.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
         }
       ]
     },
@@ -200,7 +440,7 @@
           "punteggio": 5,
           "fonteQuiz": "Nuovo Quiz"
         },
-                {
+        {
           "domanda": "Quale animale ha una lingua così lunga che riesce a pulirsi l’occhio (e a volte pure l’orecchio)?",
           "rispostaCorretta": "Giraffa",
           "punteggio": 1,
@@ -259,6 +499,126 @@
           "rispostaCorretta": "Punto lagrangiano (in particolare L4 e L5 per gli equilibri stabili nel problema classico).",
           "punteggio": 5,
           "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Qual è il pianeta più grande del Sistema Solare?",
+          "rispostaCorretta": "Giove.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la formula chimica dell'acqua?",
+          "rispostaCorretta": "H2O.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quanti pianeti ha il Sistema Solare?",
+          "rispostaCorretta": "Otto.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale gas assorbono le piante durante la fotosintesi clorofilliana?",
+          "rispostaCorretta": "L'anidride carbonica (CO2).",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il simbolo chimico dell'oro?",
+          "rispostaCorretta": "Au.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quante ossa ha il corpo di un adulto?",
+          "rispostaCorretta": "206.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il più grande animale vivente sulla Terra?",
+          "rispostaCorretta": "La balenottera azzurra.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale scienziato formulò la teoria della relatività generale?",
+          "rispostaCorretta": "Albert Einstein.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale metallo è liquido a temperatura ambiente?",
+          "rispostaCorretta": "Il mercurio.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Come si chiama il processo con cui una cellula si divide in due cellule figlie geneticamente identiche?",
+          "rispostaCorretta": "Mitosi.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è l'osso più lungo del corpo umano?",
+          "rispostaCorretta": "Il femore.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il pH dell'acqua pura a 25 °C?",
+          "rispostaCorretta": "7 (neutro).",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale particella elementare, scoperta al CERN nel 2012, è associata al meccanismo che dà massa alle altre particelle?",
+          "rispostaCorretta": "Il bosone di Higgs.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il numero atomico del carbonio?",
+          "rispostaCorretta": "6.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale vitamina viene sintetizzata dalla pelle grazie all'esposizione ai raggi solari?",
+          "rispostaCorretta": "La vitamina D.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la velocità della luce nel vuoto, espressa in metri al secondo?",
+          "rispostaCorretta": "299.792.458 m/s (circa 300.000 km/s).",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale fisico enunciò il principio di indeterminazione nel 1927?",
+          "rispostaCorretta": "Werner Heisenberg.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale elemento chimico ha come simbolo W?",
+          "rispostaCorretta": "Il tungsteno (dal nome Wolfram).",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In quale fase della mitosi i cromosomi si allineano sulla piastra equatoriale?",
+          "rispostaCorretta": "Metafase.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è l'elemento più elettronegativo della tavola periodica?",
+          "rispostaCorretta": "Il fluoro.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
         }
       ]
     },
@@ -354,6 +714,126 @@
           "rispostaCorretta": "Viva la Vida, Yellow, Fix You, Paradise, A Sky Full of Stars, The Scientist, Clocks, Something Just Like This, Hymn for the Weekend, Adventure of a Lifetime",
           "punteggio": 5,
           "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Quante sono le corde di una chitarra classica?",
+          "rispostaCorretta": "Sei.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quante sono le note della scala musicale diatonica?",
+          "rispostaCorretta": "Sette (do, re, mi, fa, sol, la, si).",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale cantante è soprannominato il \"Re del Pop\"?",
+          "rispostaCorretta": "Michael Jackson.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi ha cantato \"Nel blu dipinto di blu\" (\"Volare\") a Sanremo 1958?",
+          "rispostaCorretta": "Domenico Modugno.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale gruppo rock ha pubblicato \"Stairway to Heaven\"?",
+          "rispostaCorretta": "I Led Zeppelin.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale compositore ha scritto l'opera \"La Traviata\"?",
+          "rispostaCorretta": "Giuseppe Verdi.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale cantautore genovese ha scritto \"La canzone di Marinella\"?",
+          "rispostaCorretta": "Fabrizio De André.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale gruppo britannico ha pubblicato l'album \"Abbey Road\" nel 1969?",
+          "rispostaCorretta": "I Beatles.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale compositore francese ha scritto il Boléro?",
+          "rispostaCorretta": "Maurice Ravel.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale gruppo ha pubblicato l'album \"The Dark Side of the Moon\" nel 1973?",
+          "rispostaCorretta": "I Pink Floyd.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Da quale opera di Puccini proviene l'aria \"Nessun dorma\"?",
+          "rispostaCorretta": "Turandot.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale cantautore statunitense ha scritto e cantato \"Like a Rolling Stone\"?",
+          "rispostaCorretta": "Bob Dylan.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale compositore ha scritto \"Il flauto magico\"?",
+          "rispostaCorretta": "Wolfgang Amadeus Mozart.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno si sciolsero ufficialmente i Beatles?",
+          "rispostaCorretta": "1970.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale album di David Bowie del 1972 racconta la storia di un alieno rockstar?",
+          "rispostaCorretta": "The Rise and Fall of Ziggy Stardust and the Spiders from Mars.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi ha vinto il Festival di Sanremo 2023 con \"Due vite\"?",
+          "rispostaCorretta": "Marco Mengoni.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale compositore ha scritto \"La sagra della primavera\" (1913)?",
+          "rispostaCorretta": "Igor Stravinskij.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale pianista jazz ha registrato il celebre \"The Köln Concert\" nel 1975?",
+          "rispostaCorretta": "Keith Jarrett.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale trombettista jazz ha registrato l'album \"Kind of Blue\" nel 1959?",
+          "rispostaCorretta": "Miles Davis.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale gruppo post-punk di Manchester ha pubblicato \"Unknown Pleasures\" nel 1979?",
+          "rispostaCorretta": "I Joy Division.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
         }
       ]
     },
@@ -424,6 +904,126 @@
           "rispostaCorretta": "Il trattato di Versailles",
           "punteggio": 5,
           "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "In che anno iniziò la Prima guerra mondiale?",
+          "rispostaCorretta": "1914.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi fu il primo imperatore di Roma?",
+          "rispostaCorretta": "Augusto.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno Cristoforo Colombo raggiunse per la prima volta le Americhe?",
+          "rispostaCorretta": "1492.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Come si chiama il conflitto tra Nord e Sud degli Stati Uniti combattuto tra il 1861 e il 1865?",
+          "rispostaCorretta": "Guerra di secessione americana.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno cadde il Muro di Berlino?",
+          "rispostaCorretta": "1989.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi guidò la spedizione dei Mille nel 1860?",
+          "rispostaCorretta": "Giuseppe Garibaldi.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale città, insieme a Pompei, fu sepolta dall'eruzione del Vesuvio del 79 d.C.?",
+          "rispostaCorretta": "Ercolano.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno fu proclamato il Regno d'Italia?",
+          "rispostaCorretta": "1861.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale imperatore romano introdusse la tetrarchia?",
+          "rispostaCorretta": "Diocleziano.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno cadde l'Impero romano d'Occidente?",
+          "rispostaCorretta": "476 d.C.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In quale battaglia del 1815 fu sconfitto definitivamente Napoleone?",
+          "rispostaCorretta": "Waterloo.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno iniziò la Rivoluzione francese?",
+          "rispostaCorretta": "1789.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale pace del 1648 pose fine alla Guerra dei Trent'anni?",
+          "rispostaCorretta": "La pace di Vestfalia.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi fu il primo imperatore della Cina unificata, nel 221 a.C.?",
+          "rispostaCorretta": "Qin Shi Huangdi.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno si combatté la battaglia di Lepanto?",
+          "rispostaCorretta": "1571.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale sovrano fu incoronato imperatore dal papa Leone III nell'anno 800?",
+          "rispostaCorretta": "Carlo Magno.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Chi fu l'ultimo imperatore romano d'Occidente?",
+          "rispostaCorretta": "Romolo Augusto (detto Augustolo).",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale trattato del 1494 divise le terre extraeuropee tra Spagna e Portogallo?",
+          "rispostaCorretta": "Il trattato di Tordesillas.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In che anno fu sottoscritta la Magna Carta in Inghilterra?",
+          "rispostaCorretta": "1215.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale battaglia del 1071 aprì ai Turchi selgiuchidi l'Anatolia bizantina?",
+          "rispostaCorretta": "La battaglia di Manzicerta.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
         }
       ]
     },
