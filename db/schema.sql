@@ -7,10 +7,9 @@ CREATE TABLE IF NOT EXISTS domande (
   categoria_id INTEGER NOT NULL REFERENCES categorie(id) ON DELETE CASCADE,
   testo TEXT NOT NULL,
   risposta TEXT NOT NULL,
-  punteggio SMALLINT NOT NULL CHECK (punteggio BETWEEN 1 AND 5),
-  fonte TEXT NOT NULL DEFAULT 'Aggiunta Utente',
-  creata_il TIMESTAMPTZ NOT NULL DEFAULT now()
+  punteggio SMALLINT NOT NULL CHECK (punteggio BETWEEN 1 AND 5)
 );
+ALTER TABLE domande DROP COLUMN IF EXISTS fonte, DROP COLUMN IF EXISTS creata_il;
 CREATE INDEX IF NOT EXISTS idx_domande_categoria ON domande (categoria_id, punteggio);
 
 CREATE TABLE IF NOT EXISTS tabelle (
