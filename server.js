@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
 const rateLimit = require('express-rate-limit');
 const { Pool } = require('pg');
 const { exportQuestions } = require('./scripts/export-csv');
@@ -49,7 +50,7 @@ async function pickQuestions(catId, points) {
        ORDER BY random() LIMIT 1`, [catId, p, used]);
     if (!rows.length) return null;
     used.push(rows[0].id);
-    out.push({ text: rows[0].testo, answer: rows[0].risposta, points: p });
+    out.push({ id: rows[0].id, text: rows[0].testo, answer: rows[0].risposta, points: p });
   }
   return out;
 }
@@ -105,6 +106,45 @@ app.get('/api/quiz-casuale', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Errore nella generazione del tabellone.' });
+  }
+});
+
+// Esito di una domanda pescata dal database. Se viene sbagliata spesso (almeno 3 errori e almeno
+// la metà dei tentativi dall'ultimo cambio di livello) il suo punteggio sale di 1, fino a un massimo di 5.
+// Il livello non sale se svuoterebbe la categoria di domande a quel punteggio.
+const resultLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Troppe richieste, riprova tra qualche minuto.' }
+});
+
+app.post('/api/domande/:id/risultato', resultLimiter, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || typeof (req.body || {}).corretta !== 'boolean') {
+    return res.status(400).json({ error: 'Richiesta non valida.' });
+  }
+  const errore = req.body.corretta ? 0 : 1;
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    const upd = await c.query(
+      `UPDATE domande SET tentativi = tentativi + 1, errori = errori + $2, errori_totali = errori_totali + $2
+       WHERE id = $1`, [id, errore]);
+    if (!upd.rowCount) { await c.query('ROLLBACK'); return res.status(404).json({ error: 'Domanda non trovata.' }); }
+    const bump = errore ? await c.query(
+      `UPDATE domande d SET punteggio = punteggio + 1, tentativi = 0, errori = 0
+       WHERE d.id = $1 AND d.errori >= 3 AND d.errori * 2 >= d.tentativi AND d.punteggio < 5
+         AND (SELECT count(*) FROM domande x WHERE x.categoria_id = d.categoria_id AND x.punteggio = d.punteggio) > 1`, [id]) : { rowCount: 0 };
+    await c.query('COMMIT');
+    res.json({ ok: true, difficoltaAumentata: bump.rowCount === 1 });
+  } catch (err) {
+    await c.query('ROLLBACK').catch(() => {});
+    console.error(err);
+    res.status(500).json({ error: 'Errore nel salvataggio dell\'esito.' });
+  } finally {
+    c.release();
   }
 });
 
@@ -174,7 +214,13 @@ app.delete('/api/boards/:id', writeLimiter, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
+  // Allinea lo schema del database (idempotente): crea le colonne delle statistiche se mancano.
+  try {
+    await pool.query(fs.readFileSync(path.join(__dirname, 'db', 'schema.sql'), 'utf8'));
+  } catch (err) {
+    console.error('Aggiornamento schema fallito:', err.message);
+  }
   console.log(`LeoQuiz attivo sulla porta ${PORT}`);
   // Scan all'avvio: salva tutte le domande del database in backup/domande.csv
   exportQuestions(pool)

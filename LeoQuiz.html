@@ -243,7 +243,7 @@
     <!-- JAVASCRIPT APPLICAZIONE -->
     <script>
         /* ==========================================================================
-           1. COSTANTI, PALETTE COLORI, SQUADRE & QUESTIONARI PREDEFINITI
+           1. COSTANTI, PALETTE COLORI, SQUADRE & TABELLONI PREDEFINITI
            ========================================================================== */
 
         const CATEGORY_THEMES = [
@@ -257,8 +257,40 @@
         const CATEGORY_ICONS = [
             'fa-earth-europe', 'fa-rocket', 'fa-film', 'fa-music', 'fa-trophy',
             'fa-gamepad', 'fa-brain', 'fa-utensils', 'fa-paw', 'fa-landmark',
-            'fa-flask', 'fa-book-open', 'fa-palette', 'fa-star', 'fa-fire'
+            'fa-flask', 'fa-book-open', 'fa-palette', 'fa-star', 'fa-fire',
+            'fa-calculator', 'fa-lightbulb', 'fa-puzzle-piece', 'fa-microphone', 'fa-futbol',
+            'fa-hourglass-half', 'fa-diamond', 'fa-spell-check', 'fa-graduation-cap'
         ];
+
+        // Icona coerente con il nome della categoria (chiave: nome in minuscolo, senza spazi ai lati).
+        const ICONS_BY_CATEGORY = {
+            'animali': 'fa-paw',
+            'arte': 'fa-palette',
+            'cibo': 'fa-utensils',
+            'film e serie tv': 'fa-film',
+            'film': 'fa-film',
+            'geografia': 'fa-earth-europe',
+            'giochi di carte': 'fa-diamond',
+            'grammatica': 'fa-spell-check',
+            'indovinelli': 'fa-puzzle-piece',
+            'matematica e logica': 'fa-calculator',
+            'mestieri e invenzioni': 'fa-lightbulb',
+            'musica': 'fa-music',
+            'canzoni famose': 'fa-microphone',
+            'scienze e natura': 'fa-flask',
+            'sinonimi e contrari': 'fa-right-left',
+            'storia': 'fa-landmark',
+            'videogiochi': 'fa-gamepad',
+            'sport': 'fa-futbol',
+            'cultura generale': 'fa-graduation-cap',
+            'quando è successo?': 'fa-hourglass-half',
+            'spazio e astronomia': 'fa-rocket',
+            'persone famose': 'fa-star'
+        };
+
+        function categoryIcon(name, fallback) {
+            return ICONS_BY_CATEGORY[String(name || '').trim().toLowerCase()] || fallback;
+        }
 
         const DIFFICULTY_LABELS = {
             1: 'Facile',
@@ -957,6 +989,9 @@
             ]
 });
 
+        // I tabelloni integrati usano l'icona coerente con la categoria.
+        DEFAULT_BOARDS.forEach(board => board.categories.forEach(cat => { cat.icon = categoryIcon(cat.name, cat.icon); }));
+
         /* ==========================================================================
            2. STATO GLOBALE DELL'APPLICAZIONE
            ========================================================================== */
@@ -1125,7 +1160,7 @@
                     categories: data.categories.map((cat, index) => ({
                         name: cat.name,
                         themeId: CATEGORY_THEMES[index % CATEGORY_THEMES.length].id,
-                        icon: CATEGORY_ICONS[index % CATEGORY_ICONS.length],
+                        icon: categoryIcon(cat.name, CATEGORY_ICONS[index % CATEGORY_ICONS.length]),
                         questions: cat.questions
                     }))
                 };
@@ -1380,7 +1415,7 @@
                     </div>
                 </div>
 
-                <!-- GRIGLIA QUESTIONARI -->
+                <!-- GRIGLIA TABELLONI -->
                 ${filtered.length === 0 ? `
                     <div class="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-sm">
                         <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 text-3xl flex items-center justify-center mx-auto mb-3">
@@ -1534,7 +1569,7 @@
                     <div class="bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white mb-6 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-2">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> Modalità Creatore Questionari
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Modalità Creatore Tabelloni
                             </span>
                             <h1 class="text-2xl sm:text-4xl font-bold">Crea il tuo Tabellone Quiz</h1>
                             <p class="text-purple-100 text-sm mt-1">Imposta da 3 a 7 categorie e da 3 a 6 domande ciascuna (valore da 1 a 6 punti).</p>
@@ -1550,7 +1585,7 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Titolo Questionario *</label>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Titolo Tabellone *</label>
                                 <input
                                     type="text"
                                     value="${escapeHtml(c.title)}"
@@ -1716,14 +1751,14 @@
                         </div>
                     </div>
 
-                    <!-- PULSANTE PUBBLICA QUESTIONARIO -->
+                    <!-- PULSANTE PUBBLICA TABELLONE -->
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
                         <div class="text-sm text-slate-500">
                             Una volta pubblicato, riceverai il <strong>link</strong> da condividere per giocare al quiz.
                         </div>
                         <button onclick="publishCreatorBoard()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-base btn-3d btn-3d-emerald flex items-center justify-center gap-2 shrink-0">
                             <i class="fa-solid fa-rocket"></i>
-                            <span>Pubblica Questionario</span>
+                            <span>Pubblica Tabellone</span>
                         </button>
                     </div>
                 </div>
@@ -1734,7 +1769,7 @@
             const c = state.creator;
             if (!c.title.trim()) {
                 SFX.wrong();
-                showToast('Inserisci un titolo per il questionario!', 'error');
+                showToast('Inserisci un titolo per il tabellone!', 'error');
                 return;
             }
 
@@ -1830,9 +1865,6 @@
                     <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm mb-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
                             <div>
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold mb-2">
-                                    <i class="fa-solid fa-tv"></i> Modalità Schermo Condiviso
-                                </span>
                                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">${escapeHtml(board.title)}</h1>
                                 <p class="text-slate-500 text-sm mt-1">${board.categories.length} Categorie • ${board.categories.reduce((s, c) => s + c.questions.length, 0)} Domande totali</p>
                             </div>
@@ -1967,10 +1999,6 @@
                         <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">
                             Caselle: ${playedCount}/${totalCells}
                         </span>
-                        <button onclick="finishGameEarly()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-flag-checkered"></i>
-                            <span>Podio Finale</span>
-                        </button>
                     </div>
                 </div>
 
@@ -1979,7 +2007,7 @@
                     ${g.teams.map((team, idx) => {
                         const isTurn = idx === g.currentTurnTeamIndex;
                         return `
-                            <button onclick="setManualTurn(${idx})" title="Clicca per passare il turno a ${escapeHtml(team.name)}" class="text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden ${isTurn ? `${team.border} ${team.lightBg} shadow-md scale-[1.02]` : 'border-slate-200 bg-white hover:border-slate-300 opacity-90'}">
+                            <div class="text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden ${isTurn ? `${team.border} ${team.lightBg} shadow-md scale-[1.02]` : 'border-slate-200 bg-white hover:border-slate-300 opacity-90'}">
                                 ${isTurn ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md ${team.bg} text-white text-[9px] font-extrabold uppercase tracking-wider">Turno</span>` : ''}
                                 <div class="flex items-center gap-2 mb-1">
                                     <span class="text-lg">${team.emoji}</span>
@@ -1993,7 +2021,7 @@
                                         <span class="text-emerald-600">✓${team.correctCount}</span> <span class="text-rose-500">✗${team.wrongCount}</span>
                                     </span>
                                 </div>
-                            </button>
+                            </div>
                         `;
                     }).join('')}
                 </div>
@@ -2052,12 +2080,6 @@
                     </div>
                 </div>
             `;
-        }
-
-        function setManualTurn(teamIdx) {
-            SFX.click();
-            state.game.currentTurnTeamIndex = teamIdx;
-            renderApp();
         }
 
         /* ==========================================================================
@@ -2122,21 +2144,10 @@
                                 ${activeTeam.emoji} ${escapeHtml(activeTeam.name)}
                             </span>
                         </div>
-                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                            <span class="text-[11px] font-bold text-slate-400 mr-1">Cambia squadra:</span>
-                            ${g.teams.map((t, idx) => `
-                                <button onclick="changeAnsweringTeam(${idx})" title="${escapeHtml(t.name)}" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-all ${idx === g.currentTurnTeamIndex ? `${t.bg} text-white scale-110 shadow-sm` : 'bg-white border border-slate-200 hover:bg-slate-100'}">
-                                    ${t.emoji}
-                                </button>
-                            `).join('')}
-                        </div>
                     </div>
 
                     <!-- Testo Grande della Domanda -->
                     <div class="text-center my-6 sm:my-8">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-4">
-                            <i class="fa-solid fa-microphone-lines"></i> Rispondete a voce!
-                        </span>
                         <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-800 leading-snug">
                             ${escapeHtml(q.text)}
                         </h2>
@@ -2190,17 +2201,22 @@
             modal.classList.add('flex');
         }
 
-        function changeAnsweringTeam(teamIdx) {
-            SFX.click();
-            state.game.currentTurnTeamIndex = teamIdx;
-            renderQuestionModal();
-            renderApp();
-        }
-
         function revealQuestionAnswer() {
             SFX.reveal();
             state.game.answerRevealed = true;
             renderQuestionModal();
+        }
+
+        /* Le domande pescate dal database hanno un id: ne comunichiamo l'esito al server, che alza
+           la difficoltà delle domande sbagliate spesso. Le domande scritte a mano non vengono tracciate. */
+        function reportQuestionResult(q, isCorrect) {
+            if (!q.id) return;
+            fetch('/api/domande/' + q.id + '/risultato', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ corretta: isCorrect }),
+                keepalive: true
+            }).catch(() => {});
         }
 
         function resolveQuestion(isCorrect) {
@@ -2212,6 +2228,7 @@
             const teamIdx = g.currentTurnTeamIndex;
             const team = g.teams[teamIdx];
             const delta = isCorrect ? q.points : -q.points;
+            reportQuestionResult(q, isCorrect);
 
             team.score += delta;
             if (isCorrect) {
@@ -2249,19 +2266,6 @@
             const modal = document.getElementById('question-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        function finishGameEarly() {
-            openConfirmModal(
-                'Terminare subito e andare al Podio?',
-                'Verrà mostrata la classifica finale con i punteggi attuali delle squadre.',
-                () => {
-                    closeConfirmModal();
-                    SFX.fanfare();
-                    launchConfetti();
-                    navigateTo('podium', false);
-                }
-            );
         }
 
         /* ==========================================================================
@@ -2337,7 +2341,7 @@
                         </button>
                         <button onclick="navigateTo('home')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-base transition-colors flex items-center justify-center gap-2">
                             <i class="fa-solid fa-table-cells"></i>
-                            <span>Scegli un Altro Questionario</span>
+                            <span>Scegli un Altro Tabellone</span>
                         </button>
                     </div>
                 </div>
