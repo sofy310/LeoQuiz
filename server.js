@@ -109,9 +109,10 @@ app.get('/api/quiz-casuale', async (req, res) => {
   }
 });
 
-// Esito di una domanda pescata dal database. Se viene sbagliata spesso (almeno 3 errori e almeno
-// la metà dei tentativi dall'ultimo cambio di livello) il suo punteggio sale di 1, fino a un massimo di 5.
-// Il livello non sale se svuoterebbe la categoria di domande a quel punteggio.
+// Esito di una domanda pescata dal database. Il suo punteggio (difficoltà, da 1 a 5) si adegua così:
+// - sale di 1 se dall'ultimo cambio di livello ha almeno 3 errori e almeno la metà dei tentativi sbagliati;
+// - scende di 1 se ha almeno 3 risposte corrette e almeno il 70% dei tentativi indovinati.
+// Il livello non cambia se la categoria resterebbe senza domande a quel punteggio.
 const resultLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,
@@ -120,25 +121,33 @@ const resultLimiter = rateLimit({
   message: { error: 'Troppe richieste, riprova tra qualche minuto.' }
 });
 
+const NON_SVUOTA_LIVELLO = `(SELECT count(*) FROM domande x WHERE x.categoria_id = d.categoria_id AND x.punteggio = d.punteggio) > 1`;
+
 app.post('/api/domande/:id/risultato', resultLimiter, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || typeof (req.body || {}).corretta !== 'boolean') {
     return res.status(400).json({ error: 'Richiesta non valida.' });
   }
-  const errore = req.body.corretta ? 0 : 1;
+  const ok = req.body.corretta ? 1 : 0;
+  const errore = 1 - ok;
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
     const upd = await c.query(
-      `UPDATE domande SET tentativi = tentativi + 1, errori = errori + $2, errori_totali = errori_totali + $2
-       WHERE id = $1`, [id, errore]);
+      `UPDATE domande SET tentativi = tentativi + 1,
+         errori = errori + $2, errori_totali = errori_totali + $2,
+         corrette = corrette + $3, corrette_totali = corrette_totali + $3
+       WHERE id = $1`, [id, errore, ok]);
     if (!upd.rowCount) { await c.query('ROLLBACK'); return res.status(404).json({ error: 'Domanda non trovata.' }); }
-    const bump = errore ? await c.query(
-      `UPDATE domande d SET punteggio = punteggio + 1, tentativi = 0, errori = 0
-       WHERE d.id = $1 AND d.errori >= 3 AND d.errori * 2 >= d.tentativi AND d.punteggio < 5
-         AND (SELECT count(*) FROM domande x WHERE x.categoria_id = d.categoria_id AND x.punteggio = d.punteggio) > 1`, [id]) : { rowCount: 0 };
+    const cambio = errore
+      ? await c.query(
+          `UPDATE domande d SET punteggio = punteggio + 1, tentativi = 0, errori = 0, corrette = 0
+           WHERE d.id = $1 AND d.errori >= 3 AND d.errori * 2 >= d.tentativi AND d.punteggio < 5 AND ${NON_SVUOTA_LIVELLO}`, [id])
+      : await c.query(
+          `UPDATE domande d SET punteggio = punteggio - 1, tentativi = 0, errori = 0, corrette = 0
+           WHERE d.id = $1 AND d.corrette >= 3 AND d.corrette * 10 >= d.tentativi * 7 AND d.punteggio > 1 AND ${NON_SVUOTA_LIVELLO}`, [id]);
     await c.query('COMMIT');
-    res.json({ ok: true, difficoltaAumentata: bump.rowCount === 1 });
+    res.json({ ok: true, difficoltaAumentata: errore === 1 && cambio.rowCount === 1, difficoltaDiminuita: ok === 1 && cambio.rowCount === 1 });
   } catch (err) {
     await c.query('ROLLBACK').catch(() => {});
     console.error(err);
