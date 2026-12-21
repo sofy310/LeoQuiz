@@ -1,0 +1,676 @@
+{
+  "versione": 1,
+  "descrizione": "Archivio domande LeoQuiz. Aggiungi domande dentro la categoria corretta oppure crea una nuova categoria.",
+  "categorie": [
+    {
+      "nome": "Giochi di carte",
+      "domande": [
+        {
+          "domanda": "Quanti punti totali ci sono in un mazzo da 40 carte nella briscola?",
+          "rispostaCorretta": "120 punti",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Nel Poker (in particolare Texas Hold'em), quali sono i punteggi? Dalla combinazione più forte a quella più debole",
+          "rispostaCorretta": "Scala reale, Scala colore, Poker, Full, Colore, Scala, Tris, Doppia coppia, Coppia, Carta alta.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la differenza più caratteristica del gioco Macchiavelli rispetto a Scala 40?",
+          "rispostaCorretta": "MACCHIAVELLI: Nessuna soglia da 40 punti ( basta calare almeno una combinazione valida, come un tris o scala). SCALA 40: Serve una prima calata da almeno 40 punti.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Come si calcola il punteggio a fine mano di Scopone Scientifico?",
+          "rispostaCorretta": "Carte (maggior numero di carte), Denari (maggior numero di denari), Settebello (7 di denari) e Primiera.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il punteggio massimo della Flor nel truco argentino? e il minimo?",
+          "rispostaCorretta": "Il massimo si ottiene avendo 7, 6 e 5 dello stesso seme (48). Il minimo è 30 (3 figure).nimo",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        }
+      ]
+    },
+    {
+      "nome": "Geografia",
+      "domande": [
+        {
+          "domanda": "Qual è l'oceano più grande della Terra?",
+          "rispostaCorretta": "Oceano Pacifico.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è la capitale del Canada?",
+          "rispostaCorretta": "Ottawa.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale canale collega il Mar Mediterraneo al Mar Rosso?",
+          "rispostaCorretta": "Canale di Suez.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale stato degli Stati Uniti ha il maggior numero di isole o la costa più lunga?",
+          "rispostaCorretta": "Alaska.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è l'unico paese al mondo il cui territorio si estende in \"tutti e quattro\" gli emisferi (nord, sud, est, ovest)?",
+          "rispostaCorretta": "Kiribati",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è (o quali sono) il continente (o i continenti) in cui non esiste un deserto permanente?",
+          "rispostaCorretta": "Europa",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale nazione ha più fusi orari al mondo (considerando i territori d’oltremare)?",
+          "rispostaCorretta": "Francia (12 che diventano 13 considerando i territori d’oltremare)",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Qual è il paese piu piccolo del mondo per superficie e popolazione?",
+          "rispostaCorretta": "Città del Vaticano",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale nazione ha il maggior numero di laghi al mondo? (Più di tutti gli altri paesi messi insieme)",
+          "rispostaCorretta": "Canada",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Qual è l’unico continente che si estende in tutti e 4 gli emisferi?",
+          "rispostaCorretta": "Africa (attraversata sia dall’equatore sia dal meridiano di Greenwich)",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz Sofia"
+        }
+      ]
+    },
+    {
+      "nome": "Film e Serie TV",
+      "domande": [
+        {
+          "domanda": "In Game of Thrones, qual è il motto della Casa Stark?",
+          "rispostaCorretta": "\"L'inverno sta arrivando\" (Winter is coming)",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In Il Padrino (1972), chi interpreta il ruolo di Vito Corleone?",
+          "rispostaCorretta": "Marlon Brando.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è stato il primo film non in lingua inglese a vincere l'Oscar come Miglior Film?",
+          "rispostaCorretta": "Parasite (2019), di Bong Joon-ho.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Qual è il nome del pianeta natale di Luke Skywalker in Star Wars?",
+          "rispostaCorretta": "Tatooine.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale serie antologica di Charlie Brooker esplora l'impatto oscuro della tecnologia?",
+          "rispostaCorretta": "Black Mirror",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+                {
+          "domanda": "Qual è stato il primo lungometraggio animato prodotto da Walt Disney?",
+          "rispostaCorretta": "Biancaneve e i sette nani (1937).",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Qual è il vero nome di Joker nel film Joker del 2019?",
+          "rispostaCorretta": "Arthur Fleck.",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "In quale città è ambientato principalmente il film Il Padrino?",
+          "rispostaCorretta": "New York.",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Quale film ha vinto l'Oscar come miglior film nel 1995?",
+          "rispostaCorretta": "Forrest Gump.",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Quale film italiano ha vinto l'Oscar come miglior film straniero nel 1999?",
+          "rispostaCorretta": "La vita è bella, di Roberto Benigni.",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz con indovinelli"
+        }
+      ]
+    },
+    {
+      "nome": "Scienze e Natura",
+      "domande": [
+        {
+          "domanda": "Qual è l'organello cellulare noto come la \"centrale energetica\" della cellula eucariotica?",
+          "rispostaCorretta": "Mitocondrio.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale pianeta del Sistema Solare ha un giorno (rotazione) più lungo del suo anno (rivoluzione)?",
+          "rispostaCorretta": "Venere.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale legge fisica descrive la relazione tra pressione e volume di un gas ideale a temperatura costante?",
+          "rispostaCorretta": "Legge di Boyle.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale mammifero ha la densità di peli per centimetro quadrato più alta al mondo?",
+          "rispostaCorretta": "Lontra marina.",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "In termodinamica, quale grandezza misura l'indisponibilità di energia di un sistema a compiere lavoro a temperatura e pressione costanti?",
+          "rispostaCorretta": "Energia libera di Gibbs.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+                {
+          "domanda": "Quale animale ha una lingua così lunga che riesce a pulirsi l’occhio (e a volte pure l’orecchio)?",
+          "rispostaCorretta": "Giraffa",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale animale ha tre cuori?",
+          "rispostaCorretta": "Polpo",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale animale ha gli occhi posizionati ai lati della testa per avere un campo visivo di quasi 360 gradi per controllare i predatori?",
+          "rispostaCorretta": "Coniglio (anche altri erbivori come cavalli e cervi)",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale mammifero depone uova invece di partorire piccoli vivi?",
+          "rispostaCorretta": "Ornitorinco",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale animale usa il campo magnetico terrestre come bussola interna per orientarsi?",
+          "rispostaCorretta": "Le tartarughe marine (anche uccelli migratori e api)",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Qual è la stella più vicina alla Terra dopo il Sole?",
+          "rispostaCorretta": "Proxima Centauri.",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Qual è l'elemento chimico più abbondante nelle stelle?",
+          "rispostaCorretta": "Idrogeno.",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Quale pianeta nano si trova nella fascia principale degli asteroidi?",
+          "rispostaCorretta": "Cerere.",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Qual è l'età stimata dell'Universo?",
+          "rispostaCorretta": "Circa 13,8 miliardi di anni.",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Come si chiama il punto in cui la gravità di due corpi permette a un terzo corpo di mantenere una posizione relativa stabile?",
+          "rispostaCorretta": "Punto lagrangiano (in particolare L4 e L5 per gli equilibri stabili nel problema classico).",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz generale"
+        }
+      ]
+    },
+    {
+      "nome": "Musica",
+      "domande": [
+        {
+          "domanda": "Quale compositore ha scritto l'Inno alla Gioia?",
+          "rispostaCorretta": "Ludwig van Beethoven.",
+          "punteggio": 1,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Cosa significa l'indicazione crescendo in dinamica?",
+          "rispostaCorretta": "Aumentare progressivamente il volume.",
+          "punteggio": 2,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale band di musica elettronica e dance italiana degli anni '90 ha raggiunto il successo mondiale con \"Blue (Da Ba Dee)\"?",
+          "rispostaCorretta": "Eiffel 65.",
+          "punteggio": 3,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale strumento a fiato in ottone ha un tubo conico e suona un'ottava sotto rispetto a quanto scritto per il corno francese?",
+          "rispostaCorretta": "Tuba (o flicorno basso).",
+          "punteggio": 4,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quale cantautore ha fuso jazz, blues e musica partenopea in album come \"Nero a metà\" ?",
+          "rispostaCorretta": "Pino Daniele.",
+          "punteggio": 5,
+          "fonteQuiz": "Nuovo Quiz"
+        },
+        {
+          "domanda": "Quanti tasti bianchi ha un pianoforte standard di 88 tasti?",
+          "rispostaCorretta": "52",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Chi ha vinto Sanremo 2021?",
+          "rispostaCorretta": "Maneskin",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "In che anno è uscito “Thriller” di Michael Jackson?",
+          "rispostaCorretta": "1982",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale compositore barocco italiano è celebre per “Le quattro stagioni”?",
+          "rispostaCorretta": "Antonio Vivaldi",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale leggendario chitarrista rock mancino suonava la chitarra elettrica a testa in giù?",
+          "rispostaCorretta": "Jimi Hendrix",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Dimmi almeno 6 canzoni di Vasco Rossi",
+          "rispostaCorretta": "Albachiara, Vita spericolata, Sally, Siamo solo noi, Bollicine, Gli spari sopra, Rewind, Vivere, Senza parole, Un senso",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Dimmi almeno 5 canzoni di Michael Jackson",
+          "rispostaCorretta": "Billie Jean, Thriller, Beat It, Smooth Criminal, They Don't Care About Us, Bad, Black or White, Man in the Mirror, Earth Song, Don't Stop 'Til You Get Enough",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Dimmi almeno 5 canzoni dei Queen",
+          "rispostaCorretta": "Bohemian Rhapsody, We Will Rock You, We Are the Champions, Don't Stop Me Now, Another One Bites the Dust, Radio Ga Ga, Somebody to Love, I Want to Break Free, The Show Must Go On, Love of My Life",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Dimmi almeno 5 canzoni di Ed Sheeran",
+          "rispostaCorretta": "Shape of You, Perfect, Thinking Out Loud, Photograph, Bad Habits, Shivers, The A Team, Castle on the Hill, Galway Girl, Happier",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Dimmi almeno 6 canzoni dei Coldplay",
+          "rispostaCorretta": "Viva la Vida, Yellow, Fix You, Paradise, A Sky Full of Stars, The Scientist, Clocks, Something Just Like This, Hymn for the Weekend, Adventure of a Lifetime",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz con indovinelli"
+        }
+      ]
+    },
+    {
+      "nome": "Grammatica",
+      "domande": [
+        {
+          "domanda": "Qual è il plurale corretto di “camicia”?",
+          "rispostaCorretta": "Camicie",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Nella frase “il treno partirà tra 10 minuti” che complemento è “tra 10 minuti”?",
+          "rispostaCorretta": "È un complemento di tempo determinato",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Nella frase “ho incontrato una ragazza a cui ho prestato il libro” che funzione ha “cui”?",
+          "rispostaCorretta": "È un pronome relativo con valore di complemento di termine",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Qual è il passato remoto, terza persona singolare, del verbo “cuocere”?",
+          "rispostaCorretta": "Cosse",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Qual è il participio passato di “redimere”?",
+          "rispostaCorretta": "Redento",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz Sofia"
+        }
+      ]
+    },
+    {
+      "nome": "Storia",
+      "domande": [
+        {
+          "domanda": "In quale periodo furono costruite le piramidi di Giza in Egitto?",
+          "rispostaCorretta": "Intorno al 2500 a.C. Nell’antico Egitto",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale evento segnò l’inizio della seconda guerra mondiale in Europa nel 1939?",
+          "rispostaCorretta": "L’invasione della Polonia da parte della Germania nazista",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Chi erano i 7 re di Roma?",
+          "rispostaCorretta": "Romolo, Numa Pompilio, Tullo Ostilio, Anco Marzio, Tarquinio Prisco, Servio Tullio, Tarquinio il Superbo",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "In che anno l’Italia divenne una repubblica dopo il referendum istituzionale?",
+          "rispostaCorretta": "1946 (2 giugno)",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz Sofia"
+        },
+        {
+          "domanda": "Quale trattato pose fine alla prima guerra mondiale tra potenze alleate e Germania nel 1919?",
+          "rispostaCorretta": "Il trattato di Versailles",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz Sofia"
+        }
+      ]
+    },
+    {
+      "nome": "Indovinelli",
+      "domande": [
+        {
+          "domanda": "Ha denti ma non morde, ha una schiena ma non si piega, e ti aiuta ogni mattina. Cos'è?",
+          "rispostaCorretta": "Pettine",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Appartiene a te, ma lo usano gli altri. Cos'è?",
+          "rispostaCorretta": "Nome",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Chi la fa, la fa per vendere. Chi la compra, non la usa. Chi la usa, non la vede. Cos'è?",
+          "rispostaCorretta": "Bara",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Quando sono in piedi loro sono sdraiati, quando sono sdraiato loro sono in piedi. Chi sono?",
+          "rispostaCorretta": "I piedi",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Un viaggiatore arriva a un bivio che porta a due villaggi. In un villaggio le persone dicono sempre bugie, e nell'altro villaggio le persone dicono sempre la verità. Il viaggiatore deve arrivare al villaggio delle verità. Un uomo di uno dei villaggi è in piedi nel mezzo del bivio, ma non c'è alcuna indicazione di quale villaggio provenga. Il viaggiatore si avvicina all'uomo e gli fa una domanda. Dalla risposta del villico, sa quale strada seguire. Cosa ha chiesto il viaggiatore?",
+          "rispostaCorretta": "Dimmi il villaggio da cui provieni",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz con indovinelli"
+        }
+      ]
+    },
+    {
+      "nome": "Sport",
+      "domande": [
+        {
+          "domanda": "Chi è il calciatore che ha vinto più Palloni d'Oro nella storia?",
+          "rispostaCorretta": "Lionel Messi",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Quale squadra italiana ha vinto il maggior numero di Champions League?",
+          "rispostaCorretta": "Milan, con 7 titoli.",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Chi è considerato il più giovane campione del mondo di Formula 1?",
+          "rispostaCorretta": "Sebastian Vettel, nel 2010.",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "uale nazionale ha vinto il maggior numero di Campionati Europei di calcio maschili?",
+          "rispostaCorretta": "Spagna, con 4 titoli (1964, 2008, 2012 e 2024).",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Quale Paese ha vinto più Coppe del Mondo di rugby maschile?",
+          "rispostaCorretta": "Sudafrica, con 4 titoli.",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz con indovinelli"
+        }
+      ]
+    },
+    {
+      "nome": "Sinonimi e contrari",
+      "domande": [
+        {
+          "domanda": "Almeno 3 contrari di \"generoso\"",
+          "rispostaCorretta": "avaro, tirchio, egoista, spilorcio, gretto, taccagno, meschino",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Almeno 3 sinonimi di \"coraggioso\"",
+          "rispostaCorretta": "impavido, intrepido, audace, valoroso, temerario, ardito, animoso",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Almeno 3 contrari di \"fragile\"",
+          "rispostaCorretta": "robusto, resistente, solido, forte, indistruttibile, tenace, saldo",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Almeno 3 sinonimi di \"perspicace\"",
+          "rispostaCorretta": "sagace, acuto, penetrante, lungimirante, chiaroveggente, perspicuo, arguto",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz con indovinelli"
+        },
+        {
+          "domanda": "Almeno 4 sinonimi di \"mitigare\"",
+          "rispostaCorretta": "attenuare, alleviare, lenire, placare, smorzare, addolcire, temperare",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz con indovinelli"
+        }
+      ]
+    },
+    {
+      "nome": "Cultura Generale",
+      "domande": [
+        {
+          "domanda": "Qual è l'animale più grande del mondo?",
+          "rispostaCorretta": "Balenottera Azzurra",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Quale stretto separa l'Europa dall'Africa?",
+          "rispostaCorretta": "Lo stretto di Gibilterra.",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Quale Paese era anticamente chiamato Persia?",
+          "rispostaCorretta": "L'Iran",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Quale fu la prima capitale del Regno d'Italia?",
+          "rispostaCorretta": "Torino",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Qual è l'osso più piccolo del corpo umano?",
+          "rispostaCorretta": "La staffa, nell'orecchio.",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz generale"
+        }
+      ]
+    },
+    {
+      "nome": "Cibo",
+      "domande": [
+        {
+          "domanda": "Quale ape produce il miele?",
+          "rispostaCorretta": "Ape operaia (o ape mellifera)",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Quale frutto è conosciuto anche come il re dei frutti nel Sud-est asiatico per il suo odore molto intenso?",
+          "rispostaCorretta": "Il durian",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "In onore di chi è stata creata la pizza margherita?",
+          "rispostaCorretta": "Margherita di Savoia",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Da quale fiore deriva la vaniglia?",
+          "rispostaCorretta": "Orchidea",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Qual è l'usanza riguardo alla mancia nei ristoranti in Giappone?",
+          "rispostaCorretta": "Non lasciare alcuna mancia",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz generale"
+        }
+      ]
+    },
+    {
+      "nome": "Quando è successo?",
+      "domande": [
+        {
+          "domanda": "In che anno è caduto il muro di Berlino?",
+          "rispostaCorretta": "1989",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "In che anno è stata fondata Roma?",
+          "rispostaCorretta": "753 a.C.",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "In che anno è entrato in circolazione l'euro?",
+          "rispostaCorretta": "2002",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "In che anno c'è stato il crollo di Wall Street (Grande Depressione)?",
+          "rispostaCorretta": "1929",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "In che anno c'è stata la Dichiarazione d'indipendenza degli Stati Uniti d'America (4 luglio)?",
+          "rispostaCorretta": "1776",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz generale"
+        }
+      ]
+    },
+    {
+      "nome": "Persone famose",
+      "domande": [
+        {
+          "domanda": "Chi ha interpretato Harry Potter al cinema?",
+          "rispostaCorretta": "Daniel Radcliffe.",
+          "punteggio": 1,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Chi compose l'opera La Traviata?",
+          "rispostaCorretta": "Giuseppe Verdi.",
+          "punteggio": 2,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Chi è conosciuto come il «Dottore» nella MotoGP?",
+          "rispostaCorretta": "Valentino Rossi.",
+          "punteggio": 3,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Chi fu l'ultimo zar di Russia?",
+          "rispostaCorretta": "Nicola II.",
+          "punteggio": 4,
+          "fonteQuiz": "Quiz generale"
+        },
+        {
+          "domanda": "Chi inventò il World Wide Web?",
+          "rispostaCorretta": "Tim Berners-Lee.",
+          "punteggio": 5,
+          "fonteQuiz": "Quiz generale"
+        }
+      ]
+    }
+  ]
+}

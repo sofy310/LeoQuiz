@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeoQuiz - Party Game a Squadre</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-short': 'bounceShort 0.5s ease-in-out',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'pop': 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                    },
+                    keyframes: {
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-3px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(5px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-7px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(7px, 0, 0)' }
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.92)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' }
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(99, 102, 241, 0.45)' },
+                            '50%': { boxShadow: '0 0 0 8px rgba(99, 102, 241, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+        }
+
+        .btn-3d-indigo { box-shadow: 0 5px 0 #3730a3; }
+        .btn-3d-indigo:active:not(:disabled) { box-shadow: 0 1px 0 #3730a3; }
+
+        .btn-3d-emerald { box-shadow: 0 5px 0 #065f46; }
+        .btn-3d-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #065f46; }
+
+        .btn-3d-rose { box-shadow: 0 5px 0 #9f1239; }
+        .btn-3d-rose:active:not(:disabled) { box-shadow: 0 1px 0 #9f1239; }
+
+        .btn-3d-amber { box-shadow: 0 5px 0 #b45309; }
+        .btn-3d-amber:active:not(:disabled) { box-shadow: 0 1px 0 #b45309; }
+
+        .tile-3d {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            box-shadow: 0 6px 0 rgba(15, 23, 42, 0.22);
+        }
+        .tile-3d:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            filter: brightness(1.06);
+        }
+        .tile-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.22);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 120;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Canvas per coriandoli -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER / NAVBAR -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+            <!-- Logo -->
+            <button onclick="confirmNavigation('home')" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 via-fuchsia-600 to-amber-500 flex items-center justify-center text-white text-xl sm:text-2xl shadow-md group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="text-left">
+                    <span class="font-display font-bold text-xl sm:text-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent tracking-tight">LeoQuiz</span>
+                    <span class="hidden sm:block text-[11px] font-bold text-slate-400 -mt-1 uppercase tracking-wider">Party Game da Salotto</span>
+                </div>
+            </button>
+
+            <!-- Controlli Navigazione & Audio -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openImportModal()" title="Importa un questionario da codice o file" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors">
+                    <i class="fa-solid fa-file-import"></i>
+                    <span class="hidden sm:inline">Importa</span>
+                </button>
+
+                <button onclick="openAddQuestionModal()" title="Aggiungi una nuova domanda al database" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition-colors">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span class="hidden sm:inline">+ Domanda</span>
+                </button>
+
+                <button onclick="copyShareLink('creator')" title="Copia link riservato ai creatori di questionari" class="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-fuchsia-200 text-xs font-bold transition-colors">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Link Creatore</span>
+                </button>
+
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="Attiva/Disattiva Suoni" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-indigo-600 flex items-center justify-center transition-colors">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <div class="bg-slate-100 p-1 rounded-2xl flex items-center border border-slate-200/80">
+                    <button id="nav-player-btn" onclick="confirmNavigation('home')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-sm">
+                        <i class="fa-solid fa-tv"></i>
+                        <span>Tabelloni</span>
+                    </button>
+                    <button id="nav-creator-btn" onclick="confirmNavigation('creator')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Crea Quiz</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="app-root" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Le viste vengono iniettate dinamicamente qui -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200/80 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-slate-800 text-base">LeoQuiz</span>
+                <span>• Sfide a squadre da 2 a 10 team con condivisione a codice!</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openImportModal()" class="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-1.5 rounded-xl transition-colors">
+                    <i class="fa-solid fa-file-import"></i>
+                    <span>Importa Codice</span>
+                </button>
+                <button onclick="copyShareLink('creator')" class="text-fuchsia-700 hover:text-fuchsia-900 font-bold flex items-center gap-1.5 bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 px-3.5 py-1.5 rounded-xl transition-colors">
+                    <i class="fa-solid fa-share-from-square"></i>
+                    <span>Link Creatori</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE DOMANDA A SCHERMO CONDIVISO -->
+    <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
+        <div id="question-modal-content" class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border-4 border-white/20 animate-pop my-auto">
+        </div>
+    </div>
+
+    <!-- MODALE POST-CREAZIONE: SOLO CODICE QUIZ PORTATILE -->
+    <div id="created-code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto text-center">
+            <button onclick="closeCreatedCodeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white text-3xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-bounce-short">
+                <i class="fa-solid fa-check"></i>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Quiz Pubblicato!</h2>
+            <p class="text-slate-500 text-sm mb-6">Copia il codice qui sotto e incollalo nella sezione <strong>"Importa"</strong> per caricare il quiz.</p>
+
+            <div class="text-left mb-6">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-key text-indigo-600"></i> Codice Quiz Portatile (Da incollare in "Importa")
+                </label>
+                <div class="flex items-center gap-2 bg-slate-50 border-2 border-indigo-200 rounded-2xl p-2">
+                    <input id="created-portable-code" type="text" readonly class="bg-transparent text-xs font-mono text-slate-700 w-full px-2 focus:outline-none">
+                    <button onclick="copyInputValue('created-portable-code', 'Codice Quiz Portatile copiato!')" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> Copia
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="closeCreatedCodeModal(); navigateTo('home');" class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+                Chiudi e torna ai Tabelloni
+            </button>
+        </div>
+    </div>
+
+    <!-- MODALE IMPORTA QUESTIONARIO -->
+    <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto">
+            <button onclick="closeImportModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 text-2xl flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-file-import"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold text-center text-slate-800 mb-1">Importa un Questionario</h2>
+            <p class="text-center text-slate-500 text-sm mb-5">Incolla un <strong>Codice Quiz Portatile (QB1-...)</strong> oppure carica un file <strong>.json</strong>.</p>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Codice Quiz Portatile</label>
+                    <textarea id="import-text-input" rows="4" oninput="previewImportInput()" placeholder="Incolla qui il codice QB1-..." class="w-full p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 focus:bg-white focus:outline-none text-xs font-mono text-slate-700 transition-colors"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                        <i class="fa-solid fa-folder-open text-amber-500"></i> Oppure carica da file:
+                    </span>
+                    <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors">
+                        Scegli file .json
+                        <input type="file" id="import-file-input" accept=".json,application/json" onchange="handleImportFile(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div id="import-preview-box" class="hidden rounded-2xl p-4 border"></div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="closeImportModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+                        Annulla
+                    </button>
+                    <button id="import-confirm-btn" onclick="confirmImportBoard()" disabled class="py-3 px-4 rounded-2xl bg-emerald-600 disabled:bg-slate-300 disabled:shadow-none hover:bg-emerald-700 text-white font-bold text-sm btn-3d btn-3d-emerald transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i> Importa & Salva
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE CONFERMA USCITA PARTITA -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 animate-pop text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 text-2xl flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirm-modal-title" class="text-xl font-bold text-slate-800 mb-2">Abbandonare la partita?</h3>
+            <p id="confirm-modal-desc" class="text-slate-500 text-sm mb-6">I punteggi attuali delle squadre andranno persi se esci ora dal tabellone.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeConfirmModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+                    Continua a Giocare
+                </button>
+                <button id="confirm-modal-yes-btn" class="py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm btn-3d btn-3d-rose">
+                    Conferma
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE AGGIUNGI DOMANDA AL DATABASE -->
+    <div id="add-question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto">
+            <button onclick="closeAddQuestionModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 text-2xl flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-database"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold text-center text-slate-800 mb-1">Aggiungi al Database</h2>
+            <p class="text-center text-slate-500 text-sm mb-5">La domanda verrà salvata direttamente in <strong>domande.json</strong> tramite il server locale.</p>
+
+            <div class="space-y-4">
+                <!-- Categoria -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria *</label>
+                    <select id="add-q-category" class="w-full p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700">
+                    </select>
+                </div>
+
+                <!-- Punteggio da 1 a 5 -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Difficoltà / Punteggio *</label>
+                    <select id="add-q-points" class="w-full p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700">
+                        <option value="1">1 Punto (Facile)</option>
+                        <option value="2">2 Punti (Medio-Facile)</option>
+                        <option value="3">3 Punti (Medio)</option>
+                        <option value="4">4 Punti (Difficile)</option>
+                        <option value="5">5 Punti (Esperto)</option>
+                    </select>
+                </div>
+
+                <!-- Testo domanda -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Domanda *</label>
+                    <textarea id="add-q-text" rows="2" placeholder="Scrivi qui la domanda..." class="w-full p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-amber-500 focus:bg-white focus:outline-none text-sm font-medium text-slate-700"></textarea>
+                </div>
+
+                <!-- Risposta corretta -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1.5">Risposta Corretta *</label>
+                    <input id="add-q-answer" type="text" placeholder="Scrivi qui la risposta esatta..." class="w-full p-3 rounded-2xl bg-emerald-50/40 border-2 border-emerald-200 focus:border-emerald-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800">
+                </div>
+
+                <!-- Azioni -->
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="closeAddQuestionModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+                        Annulla
+                    </button>
+                    <button onclick="saveNewQuestionToDatabase()" class="py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm btn-3d btn-3d-amber flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> Conferma & Salva
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICAZIONE -->
+    <script>
+        /* ==========================================================================
+           1. COSTANTI, PALETTE COLORI, SQUADRE & QUESTIONARI PREDEFINITI
+           ========================================================================== */
+        const STORAGE_KEY_BOARDS = 'leoquiz_boards_v3';
+
+        const CATEGORY_THEMES = [
+            { id: 'amber', name: 'Arancio Solare', headerBg: 'from-amber-400 to-orange-500', tileBg: 'from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-amber-300 text-amber-900', badgeBg: 'bg-amber-100 text-amber-800 border-amber-200', icon: 'fa-sun' },
+            { id: 'cyan', name: 'Blu Oceano', headerBg: 'from-cyan-500 to-blue-600', tileBg: 'from-cyan-50 to-blue-50 hover:from-cyan-100 hover:to-blue-100 border-cyan-300 text-blue-900', badgeBg: 'bg-cyan-100 text-cyan-800 border-cyan-200', icon: 'fa-water' },
+            { id: 'rose', name: 'Rosa Ciliegia', headerBg: 'from-rose-500 to-pink-600', tileBg: 'from-rose-50 to-pink-50 hover:from-rose-100 hover:to-pink-100 border-rose-300 text-rose-900', badgeBg: 'bg-rose-100 text-rose-800 border-rose-200', icon: 'fa-heart' },
+            { id: 'emerald', name: 'Verde Smeraldo', headerBg: 'from-emerald-500 to-teal-600', tileBg: 'from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border-emerald-300 text-emerald-900', badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: 'fa-leaf' },
+            { id: 'purple', name: 'Viola Elettrico', headerBg: 'from-purple-500 to-indigo-600', tileBg: 'from-purple-50 to-indigo-50 hover:from-purple-100 hover:to-indigo-100 border-purple-300 text-indigo-900', badgeBg: 'bg-purple-100 text-purple-800 border-purple-200', icon: 'fa-bolt' }
+        ];
+
+        const CATEGORY_ICONS = [
+            'fa-earth-europe', 'fa-rocket', 'fa-film', 'fa-music', 'fa-trophy',
+            'fa-gamepad', 'fa-brain', 'fa-utensils', 'fa-paw', 'fa-landmark',
+            'fa-flask', 'fa-book-open', 'fa-palette', 'fa-star', 'fa-fire'
+        ];
+
+        const DIFFICULTY_LABELS = {
+            1: 'Facile',
+            2: 'Medio-Facile',
+            3: 'Medio',
+            4: 'Difficile',
+            5: 'Esperto'
+        };
+
+        const TEAM_PRESETS = [
+            { name: 'Squadra Fuoco', emoji: '🔥', bg: 'bg-rose-500', lightBg: 'bg-rose-50', border: 'border-rose-500', text: 'text-rose-700', ring: 'ring-rose-400' },
+            { name: 'I Fulmini', emoji: '⚡', bg: 'bg-blue-600', lightBg: 'bg-blue-50', border: 'border-blue-600', text: 'text-blue-700', ring: 'ring-blue-400' },
+            { name: 'Le Volpi', emoji: '🦊', bg: 'bg-amber-500', lightBg: 'bg-amber-50', border: 'border-amber-500', text: 'text-amber-800', ring: 'ring-amber-400' },
+            { name: 'Draghi Verdi', emoji: '🐉', bg: 'bg-emerald-600', lightBg: 'bg-emerald-50', border: 'border-emerald-600', text: 'text-emerald-800', ring: 'ring-emerald-400' },
+            { name: 'Pantere Viola', emoji: '🐆', bg: 'bg-purple-600', lightBg: 'bg-purple-50', border: 'border-purple-600', text: 'text-purple-800', ring: 'ring-purple-400' },
+            { name: 'Squali Blu', emoji: '🦈', bg: 'bg-cyan-600', lightBg: 'bg-cyan-50', border: 'border-cyan-600', text: 'text-cyan-800', ring: 'ring-cyan-400' },
+            { name: 'Fenicotteri', emoji: '🦩', bg: 'bg-pink-500', lightBg: 'bg-pink-50', border: 'border-pink-500', text: 'text-pink-700', ring: 'ring-pink-400' },
+            { name: 'Orsi Polari', emoji: '🐻‍❄️', bg: 'bg-slate-700', lightBg: 'bg-slate-100', border: 'border-slate-700', text: 'text-slate-800', ring: 'ring-slate-400' },
+            { name: 'Api Regine', emoji: '🐝', bg: 'bg-yellow-500', lightBg: 'bg-yellow-50', border: 'border-yellow-500', text: 'text-yellow-800', ring: 'ring-yellow-400' },
+            { name: 'Lupi Artici', emoji: '🐺', bg: 'bg-teal-600', lightBg: 'bg-teal-50', border: 'border-teal-600', text: 'text-teal-800', ring: 'ring-teal-400' }
+        ];
+
+        const DEFAULT_BOARDS = [
+            
+            
+            {
+                        "id": "board-quiz-sofia",
+                        "title": "Quiz Sofia",
+                        "description": "Sfida su grammatica, storia, geografia, animali, musica",
+                        "author": "Sofia",
+                        "categories": [
+                                    {
+                                                "name": "Grammatica ",
+                                                "themeId": "amber",
+                                                "icon": "fa-trophy",
+                                                "questions": [
+                                                            {
+                                                                        "text": "Qual è il plurale corretto di “camicia”?",
+                                                                        "answer": "Camicie",
+                                                                        "points": 1
+                                                            },
+                                                            {
+                                                                        "text": "Nella frase “il treno partirà tra 10 minuti” che complemento è “tra 10 minuti”?",
+                                                                        "answer": "È un complemento di tempo determinato",
+                                                                        "points": 2
+                                                            },
+                                                            {
+                                                                        "text": "Nella frase “ho incontrato una ragazza a cui ho prestato il libro” che funzione ha “cui”?",
+                                                                        "answer": "È un pronome relativo con valore di complemento di termine",
+                                                                        "points": 3
+                                                            },
+                                                            {
+                                                                        "text": "Qual è il passato remoto, terza persona singolare, del verbo “cuocere”?",
+                                                                        "answer": "Cosse",
+                                                                        "points": 4
+                                                            },
+                                                            {
+                                                                        "text": "Qual è il participio passato di “redimere”?",
+                                                                        "answer": "Redento",
+                                                                        "points": 5
+                                                            }
+                                                ]
+                                    },
+                                    {
+                                                "name": "Storia",
+                                                "themeId": "cyan",
+                                                "icon": "fa-brain",
+                                                "questions": [
+                                                            {
+                                                                        "text": "In quale periodo furono costruite le piramidi di Giza in Egitto?",
+                                                                        "answer": "Intorno al 2500 a.C. Nell’antico Egitto ",
+                                                                        "points": 1
+                                                            },
+                                                            {
+                                                                        "text": "Quale evento segnò l’inizio della seconda guerra mondiale in Europa nel 1939?",
+                                                                        "answer": "L’invasione della Polonia da parte della Germania nazista ",
+                                                                        "points": 2
+                                                            },
+                                                            {
+                                                                        "text": "Chi erano i 7 re di Roma? ",
+                                                                        "answer": "Romolo, Numa Pompilio, Tullo Ostilio, Anco Marzio, Tarquinio Prisco, Servio Tullio, Tarquinio il Superbo",
+                                                                        "points": 3
+                                                            },
+                                                            {
+                                                                        "text": "In che anno l’Italia divenne una repubblica dopo il referendum istituzionale?",
+                                                                        "answer": "1946 (2 giugno)",
+                                                                        "points": 4
+                                                            },
+                                                            {
+                                                                        "text": "Quale trattato pose fine alla prima guerra mondiale tra potenze alleate e Germania nel 1919?",
+                                                                        "answer": "Il trattato di Versailles ",
+                                                                        "points": 5
+                                                            }
+                                                ]
+                                    },
+                                    {
+                                                "name": "Geografia",
+                                                "themeId": "rose",
+                                                "icon": "fa-film",
+                                                "questions": [
+                                                            {
+                                                                        "text": "Qual è (o quali sono) il continente (o i continenti) in cui non esiste un deserto permanente?",
+                                                                        "answer": "Europa",
+                                                                        "points": 1
+                                                            },
+                                                            {
+                                                                        "text": "Quale nazione ha più fusi orari al mondo (considerando i territori d’oltremare)?",
+                                                                        "answer": "Francia (12 che diventano 13 considerando i territori d’oltremare)",
+                                                                        "points": 2
+                                                            },
+                                                            {
+                                                                        "text": "Qual è il paese piu piccolo del mondo per superficie e popolazione?",
+                                                                        "answer": "Città del Vaticano",
+                                                                        "points": 3
+                                                            },
+                                                            {
+                                                                        "text": "Quale nazione ha il maggior numero di laghi al mondo? (Più di tutti gli altri paesi messi insieme)",
+                                                                        "answer": "Canada ",
+                                                                        "points": 4
+                                                            },
+                                                            {
+                                                                        "text": "Qual è l’unico continente che si estende in tutti e 4 gli emisferi?",
+                                                                        "answer": "Africa (attraversata sia dall’equatore sia dal meridiano di Greenwich)",
+                                                                        "points": 5
+                                                            }
+                                                ]
+                                    },
+                                    {
+                                                "name": "Animali ",
+                                                "themeId": "emerald",
+                                                "icon": "fa-music",
+                                                "questions": [
+                                                            {
+                                                                        "text": "Quale animale ha una lingua così lunga che riesce a pulirsi l’occhio (e a volte pure l’orecchio)?",
+                                                                        "answer": "Giraffa ",
+                                                                        "points": 1
+                                                            },
+                                                            {
+                                                                        "text": "Quale animale ha tre cuori?",
+                                                                        "answer": "Polpo",
+                                                                        "points": 2
+                                                            },
+                                                            {
+                                                                        "text": "Quale animale ha gli occhi posizionati ai lati della testa per avere un campo visivo di quasi 360 gradi per controllare i predatori?",
+                                                                        "answer": "Coniglio (anche altri erbivori come cavalli e cervi)",
+                                                                        "points": 3
+                                                            },
+                                                            {
+                                                                        "text": "Quale mammifero depone uova invece di partorire piccoli vivi? ",
+                                                                        "answer": "Ornitorinco",
+                                                                        "points": 4
+                                                            },
+                                                            {
+                                                                        "text": "Quale animale usa il campo magnetico terrestre come bussola interna per orientarsi?",
+                                                                        "answer": "Le tartarughe marine (anche uccelli migratori e api)",
+                                                                        "points": 5
+                                                            }
+                                                ]
+                                    },
+                                    {
+                                                "name": "Musica ",
+                                                "themeId": "purple",
+                                                "icon": "fa-trophy",
+                                                "questions": [
+                                                            {
+                                                                        "text": "Quanti tasti bianchi ha un pianoforte standard di 88 tasti?",
+                                                                        "answer": "52",
+                                                                        "points": 1
+                                                            },
+                                                            {
+                                                                        "text": "Chi ha vinto Sanremo 2021? ",
+                                                                        "answer": "Maneskin ",
+                                                                        "points": 2
+                                                            },
+                                                            {
+                                                                        "text": "In che anno è uscito “Thriller” di Michael Jackson?",
+                                                                        "answer": "1982",
+                                                                        "points": 3
+                                                            },
+                                                            {
+                                                                        "text": "Quale compositore barocco italiano è celebre per “Le quattro stagioni”?",
+                                                                        "answer": "Antonio Vivaldi",
+                                                                        "points": 4
+                                                            },
+                                                            {
+                                                                        "text": "Quale leggendario chitarrista rock mancino suonava la chitarra elettrica a testa in giù?",
+                                                                        "answer": "Jimi Hendrix",
+                                                                        "points": 5
+                                                            }
+                                                ]
+                                    }
+                        ]
+            },
+            {
+                "id": "board-quiz-indovinelli",
+                "title": "Quiz con indovinelli",
+                "description": "Tabellone da 5 categorie × 5 domande.",
+                "author": "Sofia",
+                "categories": [
+                                {
+                                                "name": "Indovinelli",
+                                                "themeId": "amber",
+                                                "icon": "fa-earth-europe",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Ha denti ma non morde, ha una schiena ma non si piega, e ti aiuta ogni mattina. Cos'è?",
+                                                                                "answer": "Pettine",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Appartiene a te, ma lo usano gli altri. Cos'è?",
+                                                                                "answer": "Nome",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "Chi la fa, la fa per vendere. Chi la compra, non la usa. Chi la usa, non la vede. Cos'è?",
+                                                                                "answer": "Bara",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Quando sono in piedi loro sono sdraiati, quando sono sdraiato loro sono in piedi. Chi sono?",
+                                                                                "answer": "I piedi",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Un viaggiatore arriva a un bivio che porta a due villaggi. In un villaggio le persone dicono sempre bugie, e nell'altro villaggio le persone dicono sempre la verità. Il viaggiatore deve arrivare al villaggio delle verità. Un uomo di uno dei villaggi è in piedi nel mezzo del bivio, ma non c'è alcuna indicazione di quale villaggio provenga. Il viaggiatore si avvicina all'uomo e gli fa una domanda. Dalla risposta del villico, sa quale strada seguire. Cosa ha chiesto il viaggiatore?",
+                                                                                "answer": "Dimmi il villaggio da cui provieni",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Canzoni famose",
+                                                "themeId": "cyan",
+                                                "icon": "fa-music",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Dimmi almeno 6 canzoni di Vasco Rossi",
+                                                                                "answer": "Albachiara, Vita spericolata, Sally, Siamo solo noi, Bollicine, Gli spari sopra, Rewind, Vivere, Senza parole, Un senso",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Dimmi almeno 5 canzoni di Michael Jackson",
+                                                                                "answer": "Billie Jean, Thriller, Beat It, Smooth Criminal, They Don't Care About Us, Bad, Black or White, Man in the Mirror, Earth Song, Don't Stop 'Til You Get Enough",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "Dimmi almeno 5 canzoni dei Queen",
+                                                                                "answer": "Bohemian Rhapsody, We Will Rock You, We Are the Champions, Don't Stop Me Now, Another One Bites the Dust, Radio Ga Ga, Somebody to Love, I Want to Break Free, The Show Must Go On, Love of My Life",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Dimmi almeno 5 canzoni di Ed Sheeran",
+                                                                                "answer": "Shape of You, Perfect, Thinking Out Loud, Photograph, Bad Habits, Shivers, The A Team, Castle on the Hill, Galway Girl, Happier",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Dimmi almeno 6 canzoni dei Coldplay",
+                                                                                "answer": "Viva la Vida, Yellow, Fix You, Paradise, A Sky Full of Stars, The Scientist, Clocks, Something Just Like This, Hymn for the Weekend, Adventure of a Lifetime",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Sport",
+                                                "themeId": "rose",
+                                                "icon": "fa-trophy",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Chi è il calciatore che ha vinto più Palloni d'Oro nella storia?",
+                                                                                "answer": "Lionel Messi",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Quale squadra italiana ha vinto il maggior numero di Champions League?",
+                                                                                "answer": "Milan, con 7 titoli.",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "Chi è considerato il più giovane campione del mondo di Formula 1?",
+                                                                                "answer": "Sebastian Vettel, nel 2010.",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "uale nazionale ha vinto il maggior numero di Campionati Europei di calcio maschili?",
+                                                                                "answer": "Spagna, con 4 titoli (1964, 2008, 2012 e 2024).",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Quale Paese ha vinto più Coppe del Mondo di rugby maschile?",
+                                                                                "answer": "Sudafrica, con 4 titoli.",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Sinonimi e contrari",
+                                                "themeId": "emerald",
+                                                "icon": "fa-rocket",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Almeno 3 contrari di \"generoso\"",
+                                                                                "answer": "avaro, tirchio, egoista, spilorcio, gretto, taccagno, meschino",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Almeno 3 sinonimi di \"coraggioso\"",
+                                                                                "answer": "impavido, intrepido, audace, valoroso, temerario, ardito, animoso",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "Almeno 3 contrari di \"fragile\"",
+                                                                                "answer": "robusto, resistente, solido, forte, indistruttibile, tenace, saldo",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Almeno 3 sinonimi di \"perspicace\"",
+                                                                                "answer": "sagace, acuto, penetrante, lungimirante, chiaroveggente, perspicuo, arguto",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Almeno 4 sinonimi di \"mitigare\"",
+                                                                                "answer": "attenuare, alleviare, lenire, placare, smorzare, addolcire, temperare",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Film",
+                                                "themeId": "purple",
+                                                "icon": "fa-trophy",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Qual è stato il primo lungometraggio animato prodotto da Walt Disney?",
+                                                                                "answer": "Biancaneve e i sette nani (1937).",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Qual è il vero nome di Joker nel film Joker del 2019?",
+                                                                                "answer": "Arthur Fleck.",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "In quale città è ambientato principalmente il film Il Padrino?",
+                                                                                "answer": "New York.",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Quale film ha vinto l'Oscar come miglior film nel 1995?",
+                                                                                "answer": "Forrest Gump.",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Quale film italiano ha vinto l'Oscar come miglior film straniero nel 1999?",
+                                                                                "answer": "La vita è bella, di Roberto Benigni.",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                }
+                ]
+},
+            {
+                "id": "board-quiz-generale",
+                "title": "Quiz generale",
+                "description": "Tabellone da 5 categorie × 5 domande.",
+                "author": "Chat",
+                "categories": [
+                                {
+                                                "name": "Cultura Generale",
+                                                "themeId": "amber",
+                                                "icon": "fa-rocket",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Qual è l'animale più grande del mondo?",
+                                                                                "answer": "Balenottera Azzurra",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Quale stretto separa l'Europa dall'Africa?",
+                                                                                "answer": "Lo stretto di Gibilterra.",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "Quale Paese era anticamente chiamato Persia?",
+                                                                                "answer": "L'Iran",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Quale fu la prima capitale del Regno d'Italia?",
+                                                                                "answer": "Torino",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Qual è l'osso più piccolo del corpo umano?",
+                                                                                "answer": "La staffa, nell'orecchio.",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Cibo",
+                                                "themeId": "cyan",
+                                                "icon": "fa-utensils",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Quale ape produce il miele?",
+                                                                                "answer": "Ape operaia (o ape mellifera)",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Quale frutto è conosciuto anche come il re dei frutti nel Sud-est asiatico per il suo odore molto intenso?",
+                                                                                "answer": "Il durian",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "In onore di chi è stata creata la pizza margherita?",
+                                                                                "answer": "Margherita di Savoia",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Da quale fiore deriva la vaniglia?",
+                                                                                "answer": "Orchidea",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Qual è l'usanza riguardo alla mancia nei ristoranti in Giappone?",
+                                                                                "answer": "Non lasciare alcuna mancia",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Quando è successo?",
+                                                "themeId": "rose",
+                                                "icon": "fa-brain",
+                                                "questions": [
+                                                                {
+                                                                                "text": "In che anno è caduto il muro di Berlino?",
+                                                                                "answer": "1989",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "In che anno è stata fondata Roma?",
+                                                                                "answer": "753 a.C.",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "In che anno è entrato in circolazione l'euro?",
+                                                                                "answer": "2002",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "In che anno c'è stato il crollo di Wall Street (Grande Depressione)?",
+                                                                                "answer": "1929",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "In che anno c'è stata la Dichiarazione d'indipendenza degli Stati Uniti d'America (4 luglio)?",
+                                                                                "answer": "1776",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Spazio e astronomia",
+                                                "themeId": "emerald",
+                                                "icon": "fa-earth-europe",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Qual è la stella più vicina alla Terra dopo il Sole?",
+                                                                                "answer": "Proxima Centauri.",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Qual è l'elemento chimico più abbondante nelle stelle?",
+                                                                                "answer": "Idrogeno.",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "Quale pianeta nano si trova nella fascia principale degli asteroidi?",
+                                                                                "answer": "Cerere.",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Qual è l'età stimata dell'Universo?",
+                                                                                "answer": "Circa 13,8 miliardi di anni.",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Come si chiama il punto in cui la gravità di due corpi permette a un terzo corpo di mantenere una posizione relativa stabile?",
+                                                                                "answer": "Punto lagrangiano (in particolare L4 e L5 per gli equilibri stabili nel problema classico).",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                },
+                                {
+                                                "name": "Persone famose",
+                                                "themeId": "purple",
+                                                "icon": "fa-film",
+                                                "questions": [
+                                                                {
+                                                                                "text": "Chi ha interpretato Harry Potter al cinema?",
+                                                                                "answer": "Daniel Radcliffe.",
+                                                                                "points": 1
+                                                                },
+                                                                {
+                                                                                "text": "Chi compose l'opera La Traviata?",
+                                                                                "answer": "Giuseppe Verdi.",
+                                                                                "points": 2
+                                                                },
+                                                                {
+                                                                                "text": "Chi è conosciuto come il «Dottore» nella MotoGP?",
+                                                                                "answer": "Valentino Rossi.",
+                                                                                "points": 3
+                                                                },
+                                                                {
+                                                                                "text": "Chi fu l'ultimo zar di Russia?",
+                                                                                "answer": "Nicola II.",
+                                                                                "points": 4
+                                                                },
+                                                                {
+                                                                                "text": "Chi inventò il World Wide Web?",
+                                                                                "answer": "Tim Berners-Lee.",
+                                                                                "points": 5
+                                                                }
+                                                ]
+                                }
+                ]
+}
+        ];
+
+        // Quiz integrato automaticamente dal codice QB1 fornito: Sofia
+        DEFAULT_BOARDS.unshift({
+            "id": "board-quiz-sofia-codice",
+            "title": "Nuovo Quiz",
+            "description": "Tabellone da 5 categorie × 5 domande.",
+            "author": "Sofia",
+            "isCustom": true,
+            "categories": [
+                        {
+                                    "name": "Giochi di carte",
+                                    "themeId": "amber",
+                                    "icon": "fa-gamepad",
+                                    "questions": [
+                                                {
+                                                            "text": "Quanti punti totali ci sono in un mazzo da 40 carte nella briscola?",
+                                                            "answer": "120 punti",
+                                                            "points": 1
+                                                },
+                                                {
+                                                            "text": "Nel Poker (in particolare Texas Hold'em), quali sono i punteggi? Dalla combinazione più forte a quella più debole",
+                                                            "answer": "Scala reale, Scala colore, Poker, Full, Colore, Scala, Tris, Doppia coppia, Coppia, Carta alta.",
+                                                            "points": 2
+                                                },
+                                                {
+                                                            "text": "Qual è la differenza più caratteristica del gioco Macchiavelli rispetto a Scala 40?",
+                                                            "answer": "MACCHIAVELLI: Nessuna soglia da 40 punti ( basta calare almeno una combinazione valida, come un tris o scala). SCALA 40: Serve una prima calata da almeno 40 punti.",
+                                                            "points": 3
+                                                },
+                                                {
+                                                            "text": "Come si calcola il punteggio a fine mano di Scopone Scientifico?",
+                                                            "answer": "Carte (maggior numero di carte), Denari (maggior numero di denari), Settebello (7 di denari) e Primiera.",
+                                                            "points": 4
+                                                },
+                                                {
+                                                            "text": "Qual è il punteggio massimo della Flor nel truco argentino? e il minimo?",
+                                                            "answer": "Il massimo si ottiene avendo 7, 6 e 5 dello stesso seme (48). Il minimo è 30 (3 figure).nimo",
+                                                            "points": 5
+                                                }
+                                    ]
+                        },
+                        {
+                                    "name": "Geografia",
+                                    "themeId": "cyan",
+                                    "icon": "fa-earth-europe",
+                                    "questions": [
+                                                {
+                                                            "text": "Qual è l'oceano più grande della Terra?",
+                                                            "answer": "Oceano Pacifico.",
+                                                            "points": 1
+                                                },
+                                                {
+                                                            "text": "Qual è la capitale del Canada?",
+                                                            "answer": "Ottawa.",
+                                                            "points": 2
+                                                },
+                                                {
+                                                            "text": "Quale canale collega il Mar Mediterraneo al Mar Rosso?",
+                                                            "answer": "Canale di Suez.",
+                                                            "points": 3
+                                                },
+                                                {
+                                                            "text": "Quale stato degli Stati Uniti ha il maggior numero di isole o la costa più lunga?",
+                                                            "answer": "Alaska.",
+                                                            "points": 4
+                                                },
+                                                {
+                                                            "text": "Qual è l'unico paese al mondo il cui territorio si estende in \"tutti e quattro\" gli emisferi (nord, sud, est, ovest)?",
+                                                            "answer": "Kiribati",
+                                                            "points": 5
+                                                }
+                                    ]
+                        },
+                        {
+                                    "name": "Film e Serie TV",
+                                    "themeId": "rose",
+                                    "icon": "fa-film",
+                                    "questions": [
+                                                {
+                                                            "text": "In Game of Thrones, qual è il motto della Casa Stark?",
+                                                            "answer": "\"L'inverno sta arrivando\" (Winter is coming)",
+                                                            "points": 1
+                                                },
+                                                {
+                                                            "text": "In Il Padrino (1972), chi interpreta il ruolo di Vito Corleone?",
+                                                            "answer": "Marlon Brando.",
+                                                            "points": 2
+                                                },
+                                                {
+                                                            "text": "Qual è stato il primo film non in lingua inglese a vincere l'Oscar come Miglior Film?",
+                                                            "answer": "Parasite (2019), di Bong Joon-ho.",
+                                                            "points": 3
+                                                },
+                                                {
+                                                            "text": "Qual è il nome del pianeta natale di Luke Skywalker in Star Wars?",
+                                                            "answer": "Tatooine.",
+                                                            "points": 4
+                                                },
+                                                {
+                                                            "text": "Quale serie antologica di Charlie Brooker esplora l'impatto oscuro della tecnologia?",
+                                                            "answer": "Black Mirror",
+                                                            "points": 5
+                                                }
+                                    ]
+                        },
+                        {
+                                    "name": "Scienze e Natura",
+                                    "themeId": "emerald",
+                                    "icon": "fa-brain",
+                                    "questions": [
+                                                {
+                                                            "text": "Qual è l'organello cellulare noto come la \"centrale energetica\" della cellula eucariotica?",
+                                                            "answer": "Mitocondrio.",
+                                                            "points": 1
+                                                },
+                                                {
+                                                            "text": "Quale pianeta del Sistema Solare ha un giorno (rotazione) più lungo del suo anno (rivoluzione)?",
+                                                            "answer": "Venere.",
+                                                            "points": 2
+                                                },
+                                                {
+                                                            "text": "Quale legge fisica descrive la relazione tra pressione e volume di un gas ideale a temperatura costante?",
+                                                            "answer": "Legge di Boyle.",
+                                                            "points": 3
+                                                },
+                                                {
+                                                            "text": "Quale mammifero ha la densità di peli per centimetro quadrato più alta al mondo?",
+                                                            "answer": "Lontra marina.",
+                                                            "points": 4
+                                                },
+                                                {
+                                                            "text": "In termodinamica, quale grandezza misura l'indisponibilità di energia di un sistema a compiere lavoro a temperatura e pressione costanti?",
+                                                            "answer": "Energia libera di Gibbs.",
+                                                            "points": 5
+                                                }
+                                    ]
+                        },
+                        {
+                                    "name": "Musica",
+                                    "themeId": "purple",
+                                    "icon": "fa-music",
+                                    "questions": [
+                                                {
+                                                            "text": "Quale compositore ha scritto l'Inno alla Gioia?",
+                                                            "answer": "Ludwig van Beethoven.",
+                                                            "points": 1
+                                                },
+                                                {
+                                                            "text": "Cosa significa l'indicazione crescendo in dinamica?",
+                                                            "answer": "Aumentare progressivamente il volume.",
+                                                            "points": 2
+                                                },
+                                                {
+                                                            "text": "Quale band di musica elettronica e dance italiana degli anni '90 ha raggiunto il successo mondiale con \"Blue (Da Ba Dee)\"?",
+                                                            "answer": "Eiffel 65.",
+                                                            "points": 3
+                                                },
+                                                {
+                                                            "text": "Quale strumento a fiato in ottone ha un tubo conico e suona un'ottava sotto rispetto a quanto scritto per il corno francese?",
+                                                            "answer": "Tuba (o flicorno basso).",
+                                                            "points": 4
+                                                },
+                                                {
+                                                            "text": "Quale cantautore ha fuso jazz, blues e musica partenopea in album come \"Nero a metà\" ?",
+                                                            "answer": "Pino Daniele.",
+                                                            "points": 5
+                                                }
+                                    ]
+                        }
+            ]
+});
+
+        /* ==========================================================================
+           2. STATO GLOBALE DELL'APPLICAZIONE
+           ========================================================================== */
+        let state = {
+            boards: [],
+            questionDatabase: null,
+            currentView: 'home', // 'home' | 'creator' | 'setup' | 'play' | 'podium'
+            soundEnabled: true,
+            searchQuery: '',
+
+            creator: {
+                title: '',
+                description: '',
+                author: '',
+                numCategories: 5,
+                numQuestions: 5,
+                activeCategoryTab: 0,
+                categories: []
+            },
+
+            setup: {
+                boardId: null,
+                numTeams: 3,
+                startingTeamIndex: 0,
+                teams: []
+            },
+
+            game: {
+                board: null,
+                teams: [],
+                currentTurnTeamIndex: 0,
+                playedCells: {},
+                activeCell: null,
+                answerRevealed: false,
+                lastResult: null
+            },
+
+            parsedImportBoard: null
+        };
+
+        /* ==========================================================================
+           3. MOTORE AUDIO (Web Audio API - Zero file esterni)
+           ========================================================================== */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration, delay = 0, volume = 0.14) {
+            if (!state.soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        const SFX = {
+            click: () => playTone(640, 'sine', 0.08, 0, 0.1),
+            openCard: () => {
+                playTone(440, 'triangle', 0.12, 0, 0.12);
+                playTone(660, 'triangle', 0.16, 0.07, 0.14);
+            },
+            reveal: () => {
+                playTone(523.25, 'sine', 0.14, 0, 0.14);
+                playTone(783.99, 'sine', 0.22, 0.09, 0.15);
+            },
+            correct: () => {
+                playTone(523.25, 'triangle', 0.14, 0, 0.16);
+                playTone(659.25, 'triangle', 0.14, 0.09, 0.16);
+                playTone(783.99, 'triangle', 0.28, 0.18, 0.18);
+            },
+            wrong: () => {
+                playTone(230, 'sawtooth', 0.22, 0, 0.14);
+                playTone(175, 'sawtooth', 0.34, 0.16, 0.14);
+            },
+            fanfare: () => {
+                [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => {
+                    playTone(f, 'triangle', i === 5 ? 0.48 : 0.15, i * 0.12, 0.18);
+                });
+            }
+        };
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = state.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-400';
+            if (state.soundEnabled) SFX.click();
+            showToast(state.soundEnabled ? 'Suoni attivati' : 'Suoni disattivati', 'info');
+        }
+
+        /* ==========================================================================
+           4. CODIFICA, COMPRESSIONE & DECODIFICA CODICE QUIZ PORTATILE (QB1-...)
+           ========================================================================== */
+        function bytesToBase64Url(bytes) {
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function base64UrlToBytes(b64url) {
+            let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        function compactBoard(board) {
+            return {
+                v: 1,
+                t: board.title,
+                d: board.description || '',
+                a: board.author || 'Creazione Utente',
+                c: board.categories.map(cat => [
+                    cat.name,
+                    cat.themeId,
+                    cat.icon,
+                    cat.questions.map(q => [q.text, q.answer, q.points])
+                ])
+            };
+        }
+
+        function expandBoard(compact) {
+            if (!compact || !compact.t || !Array.isArray(compact.c)) {
+                throw new Error('Formato questionario non valido');
+            }
+            if (compact.c.length < 3 || compact.c.length > 5) {
+                throw new Error('Il questionario deve avere da 3 a 5 categorie');
+            }
+            const categories = compact.c.map((catArr, idx) => {
+                const name = String(catArr[0] || `Categoria ${idx + 1}`).trim();
+                const themeId = CATEGORY_THEMES.some(t => t.id === catArr[1]) ? catArr[1] : CATEGORY_THEMES[idx % CATEGORY_THEMES.length].id;
+                const icon = CATEGORY_ICONS.includes(catArr[2]) ? catArr[2] : CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
+                const rawQs = Array.isArray(catArr[3]) ? catArr[3] : [];
+                if (rawQs.length < 3 || rawQs.length > 5) {
+                    throw new Error('Ogni categoria deve avere da 3 a 5 domande');
+                }
+                const questions = rawQs.map(qArr => ({
+                    text: String(qArr[0] || '').trim(),
+                    answer: String(qArr[1] || '').trim(),
+                    points: Math.min(5, Math.max(1, parseInt(qArr[2], 10) || 1))
+                }));
+                return { name, themeId, icon, questions };
+            });
+
+            return {
+                id: 'board-shared-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                title: String(compact.t).trim(),
+                description: String(compact.d || 'Tabellone importato da codice quiz.').trim(),
+                author: String(compact.a || 'Creazione Utente').trim(),
+                isCustom: true,
+                categories
+            };
+        }
+
+        async function encodeBoardToCode(board) {
+            const jsonStr = JSON.stringify(compactBoard(board));
+            const rawBytes = new TextEncoder().encode(jsonStr);
+
+            if (typeof CompressionStream !== 'undefined') {
+                try {
+                    const cs = new CompressionStream('deflate-raw');
+                    const writer = cs.writable.getWriter();
+                    writer.write(rawBytes);
+                    writer.close();
+                    const compressedBuf = await new Response(cs.readable).arrayBuffer();
+                    const compressedBytes = new Uint8Array(compressedBuf);
+                    if (compressedBytes.length < rawBytes.length) {
+                        return 'QB1-Z' + bytesToBase64Url(compressedBytes);
+                    }
+                } catch (e) {}
+            }
+            return 'QB1-U' + bytesToBase64Url(rawBytes);
+        }
+
+        async function decodeBoardFromInput(rawInput) {
+            let token = (rawInput || '').trim();
+            if (!token) throw new Error('Inserisci un codice quiz');
+
+            if (token.startsWith('{')) {
+                const parsed = JSON.parse(token);
+                if (parsed.categories && parsed.title) {
+                    return expandBoard(compactBoard(parsed));
+                }
+                return expandBoard(parsed);
+            }
+
+            if (token.startsWith('QB1-Z')) {
+                if (typeof DecompressionStream === 'undefined') {
+                    throw new Error('Browser non compatibile con la decompressione');
+                }
+                const compressedBytes = base64UrlToBytes(token.slice(5));
+                const ds = new DecompressionStream('deflate-raw');
+                const writer = ds.writable.getWriter();
+                writer.write(compressedBytes);
+                writer.close();
+                const decompressedBuf = await new Response(ds.readable).arrayBuffer();
+                const jsonStr = new TextDecoder().decode(decompressedBuf);
+                return expandBoard(JSON.parse(jsonStr));
+            } else if (token.startsWith('QB1-U')) {
+                const rawBytes = base64UrlToBytes(token.slice(5));
+                const jsonStr = new TextDecoder().decode(rawBytes);
+                return expandBoard(JSON.parse(jsonStr));
+            } else {
+                throw new Error('Codice non riconosciuto (deve iniziare con QB1-)');
+            }
+        }
+
+        function isDuplicateBoard(newBoard) {
+            const sig = JSON.stringify(compactBoard(newBoard));
+            return state.boards.find(b => JSON.stringify(compactBoard(b)) === sig);
+        }
+
+        /* ==========================================================================
+           5. PERSISTENZA LOCALSTORAGE & GESTIONE URL
+           ========================================================================== */
+        function loadBoards() {
+            const saved = localStorage.getItem(STORAGE_KEY_BOARDS);
+            let customBoards = [];
+            if (saved) {
+                try {
+                    customBoards = JSON.parse(saved);
+                } catch (e) {
+                    customBoards = [];
+                }
+            }
+            state.boards = [...customBoards, ...DEFAULT_BOARDS];
+        }
+
+        function saveCustomBoard(board) {
+            const existing = isDuplicateBoard(board);
+            if (existing) return existing;
+
+            const saved = localStorage.getItem(STORAGE_KEY_BOARDS);
+            let customBoards = saved ? JSON.parse(saved) : [];
+            customBoards.unshift(board);
+            localStorage.setItem(STORAGE_KEY_BOARDS, JSON.stringify(customBoards));
+            loadBoards();
+            return board;
+        }
+
+        /* ==========================================================================
+           DATABASE DOMANDE JSON + MODALITÀ QUIZ CASUALE
+           Il file domande.json deve trovarsi nella stessa cartella dell'HTML.
+           Ogni categoria deve avere almeno una domanda per ciascun punteggio 1-5.
+           ========================================================================== */
+        async function loadQuestionDatabase() {
+            const response = await fetch('./domande.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error('Impossibile caricare domande.json (HTTP ' + response.status + ').');
+            const data = await response.json();
+            if (!data || !Array.isArray(data.categorie)) throw new Error('Il formato di domande.json non è valido.');
+            state.questionDatabase = data;
+            return data;
+        }
+
+        async function openAddQuestionModal() {
+            SFX.click();
+            try {
+                const db = state.questionDatabase || await loadQuestionDatabase();
+                const select = document.getElementById('add-q-category');
+                select.innerHTML = (db.categorie || [])
+                    .map(cat => `<option value="${escapeHtml(cat.nome)}">${escapeHtml(cat.nome)}</option>`)
+                    .join('');
+
+                document.getElementById('add-q-points').value = '1';
+                document.getElementById('add-q-text').value = '';
+                document.getElementById('add-q-answer').value = '';
+
+                const modal = document.getElementById('add-question-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (err) {
+                showToast(err.message || 'Impossibile caricare le categorie dal database.', 'error');
+            }
+        }
+
+        function closeAddQuestionModal() {
+            const modal = document.getElementById('add-question-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveNewQuestionToDatabase() {
+            const categoria = document.getElementById('add-q-category').value;
+            const punteggio = Number(document.getElementById('add-q-points').value);
+            const domanda = document.getElementById('add-q-text').value.trim();
+            const rispostaCorretta = document.getElementById('add-q-answer').value.trim();
+
+            if (!categoria || !domanda || !rispostaCorretta) {
+                SFX.wrong();
+                showToast('Compila categoria, domanda e risposta corretta!', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/domande', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        categoria,
+                        punteggio,
+                        domanda,
+                        rispostaCorretta,
+                        fonteQuiz: 'Aggiunta Utente'
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Salvataggio fallito.');
+
+                state.questionDatabase = data.db;
+                SFX.correct();
+                showToast(`Salvato in domande.json ("${categoria}", ${punteggio} pt)!`, 'success');
+                closeAddQuestionModal();
+            } catch (err) {
+                SFX.wrong();
+                showToast(err.message || 'Errore di rete verso /api/domande.', 'error');
+            }
+        }
+
+        function shuffleArray(items) {
+            const copy = items.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        async function startRandomQuiz() {
+            SFX.click();
+            try {
+                const db = state.questionDatabase || await loadQuestionDatabase();
+                const eligible = (db.categorie || []).map(cat => {
+                    const questions = Array.isArray(cat.domande) ? cat.domande : [];
+                    const byPoints = {};
+                    for (let points = 1; points <= 5; points++) {
+                        byPoints[points] = questions.filter(q => Number(q.punteggio) === points && String(q.domanda || '').trim() && String(q.rispostaCorretta || '').trim());
+                    }
+                    return { cat, byPoints };
+                }).filter(item => [1, 2, 3, 4, 5].every(points => item.byPoints[points].length > 0));
+
+                if (eligible.length < 5) throw new Error('Servono almeno 5 categorie, ciascuna con una domanda per ogni punteggio da 1 a 5.');
+                const chosen = shuffleArray(eligible).slice(0, 5);
+                const randomBoard = {
+                    id: 'board-random-' + Date.now(),
+                    title: 'Quiz Casuale',
+                    description: '5 categorie estratte a caso dal database, con una domanda per ciascun punteggio da 1 a 5.',
+                    author: 'LeoQuiz',
+                    isCustom: false,
+                    categories: chosen.map((item, index) => ({
+                        name: String(item.cat.nome || 'Categoria').trim(),
+                        themeId: CATEGORY_THEMES[index % CATEGORY_THEMES.length].id,
+                        icon: CATEGORY_ICONS[index % CATEGORY_ICONS.length],
+                        questions: [1, 2, 3, 4, 5].map(points => {
+                            const selected = shuffleArray(item.byPoints[points])[0];
+                            return { text: selected.domanda, answer: selected.rispostaCorretta, points };
+                        })
+                    }))
+                };
+                state.boards = state.boards.filter(board => !String(board.id).startsWith('board-random-'));
+                state.boards.unshift(randomBoard);
+                openSetup(randomBoard.id);
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || 'Errore nel caricamento del database.', 'error');
+            }
+        }
+
+        function deleteCustomBoard(boardId, event) {
+            event.stopPropagation();
+            const saved = localStorage.getItem(STORAGE_KEY_BOARDS);
+            if (!saved) return;
+            let customBoards = JSON.parse(saved).filter(b => b.id !== boardId);
+            localStorage.setItem(STORAGE_KEY_BOARDS, JSON.stringify(customBoards));
+            loadBoards();
+            SFX.click();
+            showToast('Tabellone personalizzato eliminato', 'info');
+            renderApp();
+        }
+
+        function getBaseUrl() {
+            return window.location.origin + window.location.pathname;
+        }
+
+        function copyShareLink(type) {
+            SFX.click();
+            if (type === 'creator') {
+                const url = getBaseUrl() + '?mode=creator';
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Link Creatore copiato! Invialo a chi deve creare i quiz.', 'success');
+                });
+            }
+        }
+
+        function copyInputValue(inputId, msg) {
+            SFX.click();
+            const input = document.getElementById(inputId);
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value).then(() => {
+                showToast(msg, 'success');
+            });
+        }
+
+        function handleInitialRoute() {
+            const params = new URLSearchParams(window.location.search);
+            const mode = params.get('mode');
+            const quizId = params.get('quiz');
+
+            if (mode === 'creator') {
+                navigateTo('creator', false);
+            } else if (quizId) {
+                const found = state.boards.find(b => b.id === quizId);
+                if (found) {
+                    openSetup(found.id, false);
+                } else {
+                    navigateTo('home', false);
+                }
+            } else {
+                navigateTo('home', false);
+            }
+        }
+
+        function confirmNavigation(targetView) {
+            if (state.currentView === 'play' && Object.keys(state.game.playedCells).length > 0) {
+                openConfirmModal(
+                    'Abbandonare la partita in corso?',
+                    'I punteggi attuali delle squadre andranno persi se torni indietro ora.',
+                    () => {
+                        closeConfirmModal();
+                        navigateTo(targetView);
+                    }
+                );
+                return;
+            }
+            navigateTo(targetView);
+        }
+
+        function navigateTo(view, pushUrl = true) {
+            SFX.click();
+            state.currentView = view;
+            stopConfetti();
+            closeQuestionModal();
+
+            const playerBtn = document.getElementById('nav-player-btn');
+            const creatorBtn = document.getElementById('nav-creator-btn');
+            if (view === 'creator') {
+                creatorBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-fuchsia-600 shadow-sm';
+                playerBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                if (state.creator.categories.length === 0) initCreatorState();
+                if (pushUrl) window.history.replaceState({}, '', getBaseUrl() + '?mode=creator');
+            } else {
+                playerBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-sm';
+                creatorBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                if (pushUrl && view === 'home') window.history.replaceState({}, '', getBaseUrl());
+            }
+
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ==========================================================================
+           6. RENDER PRINCIPALE DELLE VISTE
+           ========================================================================== */
+        function renderApp() {
+            const root = document.getElementById('app-root');
+            switch (state.currentView) {
+                case 'home':
+                    root.innerHTML = renderHomeView();
+                    break;
+                case 'creator':
+                    root.innerHTML = renderCreatorView();
+                    break;
+                case 'setup':
+                    root.innerHTML = renderSetupView();
+                    break;
+                case 'play':
+                    root.innerHTML = renderPlayView();
+                    break;
+                case 'podium':
+                    root.innerHTML = renderPodiumView();
+                    break;
+            }
+        }
+
+        /* ==========================================================================
+           7. VISTA HOME: LISTA QUESTIONARI (3-5 CATEGORIE x 3-5 DOMANDE)
+           ========================================================================== */
+        function renderHomeView() {
+            const filtered = state.boards.filter(b => {
+                const q = state.searchQuery.toLowerCase().trim();
+                if (!q) return true;
+                return b.title.toLowerCase().includes(q) ||
+                       b.description.toLowerCase().includes(q) ||
+                       b.categories.some(c => c.name.toLowerCase().includes(q));
+            });
+
+            return `
+                <!-- HERO BANNER -->
+                <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 text-white p-6 sm:p-10 mb-8 shadow-xl">
+                    <div class="absolute -right-10 -top-10 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-10 -bottom-16 w-72 h-72 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"></div>
+
+                    <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                        <div class="max-w-2xl">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-bold mb-3 border border-white/25">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping"></span>
+                                <span>Tutti insieme su un solo schermo • 2–10 Squadre</span>
+                            </div>
+                            <h1 class="text-3xl sm:text-5xl font-bold leading-tight mb-3">
+                                Scegli il Tabellone e <span class="text-amber-300">Sfida gli Amici!</span>
+                            </h1>
+                            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                                Ogni questionario ha da <strong>3 a 5 categorie</strong> con domande da <strong>1 a 5 punti</strong>. Rispondete a voce, scoprite la soluzione e assegnate o togliete punti in tempo reale!
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap sm:flex-nowrap gap-3 w-full lg:w-auto">
+                            <button onclick="startRandomQuiz()" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-fuchsia-300 hover:bg-fuchsia-200 text-slate-900 font-extrabold text-sm sm:text-base btn-3d flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-shuffle"></i>
+                                <span>Quiz Casuale</span>
+                            </button>
+                            <button onclick="openImportModal()" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-extrabold text-sm sm:text-base btn-3d btn-3d-emerald flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-file-import"></i>
+                                <span>Importa Quiz</span>
+                            </button>
+                            <button onclick="navigateTo('creator')" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm sm:text-base btn-3d btn-3d-amber flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <span>Crea Tabellone</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BARRA DI RICERCA E INFO -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-table-cells text-indigo-600"></i>
+                            <span>Questionari Disponibili (${filtered.length})</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Seleziona un tabellone per configurare le squadre da 2 a 10</p>
+                    </div>
+
+                    <div class="relative w-full sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input
+                            type="text"
+                            value="${escapeHtml(state.searchQuery)}"
+                            oninput="state.searchQuery = this.value; renderApp();"
+                            placeholder="Cerca titolo o categoria..."
+                            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none text-sm font-medium shadow-sm"
+                        >
+                    </div>
+                </div>
+
+                <!-- GRIGLIA QUESTIONARI -->
+                ${filtered.length === 0 ? `
+                    <div class="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-sm">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 text-3xl flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-700 mb-1">Nessun questionario trovato</h3>
+                        <p class="text-slate-500 text-sm mb-5">Prova a cambiare parola chiave, importa un codice oppure crea un nuovo tabellone.</p>
+                        <button onclick="state.searchQuery=''; renderApp();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Mostra tutti</button>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${filtered.map(board => renderBoardCard(board)).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        function renderBoardCard(board) {
+            const numCats = board.categories.length;
+            const numQsPerCat = board.categories[0]?.questions.length || 0;
+            const totalQuestions = board.categories.reduce((acc, c) => acc + c.questions.length, 0);
+            const maxPoints = board.categories.reduce((acc, c) => acc + c.questions.reduce((s, q) => s + q.points, 0), 0);
+
+            return `
+                <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden group">
+                    <!-- Barra colorata superiore con anteprima categorie -->
+                    <div class="grid grid-cols-${numCats} h-3">
+                        ${board.categories.map(cat => {
+                            const theme = CATEGORY_THEMES.find(t => t.id === cat.themeId) || CATEGORY_THEMES[0];
+                            return `<div class="bg-gradient-to-r ${theme.headerBg}"></div>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold border border-indigo-100">
+                                <i class="fa-solid fa-grid-2"></i> ${numCats} Categorie × ${numQsPerCat} Domande
+                            </span>
+                            ${board.isCustom ? `
+                                <span class="px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-xs font-bold border border-fuchsia-200">
+                                    Creato da te
+                                </span>
+                            ` : `
+                                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
+                                    Ufficiale
+                                </span>
+                            `}
+                        </div>
+
+                        <h3 class="text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors mb-1.5 line-clamp-1">
+                            ${escapeHtml(board.title)}
+                        </h3>
+                        <p class="text-slate-500 text-sm line-clamp-2 mb-4">
+                            ${escapeHtml(board.description)}
+                        </p>
+
+                        <!-- Pillole Categorie -->
+                        <div class="flex flex-wrap gap-1.5 mb-5">
+                            ${board.categories.map(cat => {
+                                const theme = CATEGORY_THEMES.find(t => t.id === cat.themeId) || CATEGORY_THEMES[0];
+                                return `
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border ${theme.badgeBg}">
+                                        <i class="fa-solid ${cat.icon}"></i>
+                                        ${escapeHtml(cat.name)}
+                                    </span>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-400 mb-4">
+                            <span><i class="fa-solid fa-circle-question text-indigo-400 mr-1"></i> ${totalQuestions} domande</span>
+                            <span><i class="fa-solid fa-star text-amber-400 mr-1"></i> ${maxPoints} pt totali</span>
+                        </div>
+
+                        <!-- Azioni -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="openSetup('${board.id}')" class="flex-grow py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm btn-3d btn-3d-indigo flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Gioca a Squadre</span>
+                            </button>
+                            ${board.isCustom ? `
+                                <button onclick="deleteCustomBoard('${board.id}', event)" title="Elimina tabellone" class="w-12 h-12 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors shrink-0">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        /* ==========================================================================
+           8. VISTA CREATORE QUESTIONARI (3-5 CATEGORIE × 3-5 DOMANDE, 1-5 PUNTI)
+           ========================================================================== */
+        function initCreatorState() {
+            state.creator = {
+                title: '',
+                description: '',
+                author: '',
+                numCategories: 5,
+                numQuestions: 5,
+                activeCategoryTab: 0,
+                categories: Array.from({ length: 5 }, (_, idx) => createEmptyCategory(idx, 5))
+            };
+        }
+
+        function createEmptyCategory(idx, numQuestions) {
+            return {
+                name: '',
+                themeId: CATEGORY_THEMES[idx % CATEGORY_THEMES.length].id,
+                icon: CATEGORY_ICONS[idx % CATEGORY_ICONS.length],
+                questions: Array.from({ length: numQuestions }, (_, qIdx) => ({
+                    text: '',
+                    answer: '',
+                    points: Math.min(5, qIdx + 1)
+                }))
+            };
+        }
+
+        function setCreatorGridSize(newCats, newQs) {
+            SFX.click();
+            state.creator.numCategories = newCats;
+            state.creator.numQuestions = newQs;
+
+            while (state.creator.categories.length < newCats) {
+                state.creator.categories.push(createEmptyCategory(state.creator.categories.length, newQs));
+            }
+            if (state.creator.categories.length > newCats) {
+                state.creator.categories = state.creator.categories.slice(0, newCats);
+            }
+
+            state.creator.categories.forEach(cat => {
+                while (cat.questions.length < newQs) {
+                    const nextPt = Math.min(5, cat.questions.length + 1);
+                    cat.questions.push({ text: '', answer: '', points: nextPt });
+                }
+                if (cat.questions.length > newQs) {
+                    cat.questions = cat.questions.slice(0, newQs);
+                }
+            });
+
+            if (state.creator.activeCategoryTab >= newCats) {
+                state.creator.activeCategoryTab = newCats - 1;
+            }
+            renderApp();
+        }
+
+        function fillSampleCreatorData() {
+            SFX.click();
+            if (!state.creator.title.trim()) {
+                state.creator.title = 'Super Sfida Serale';
+            }
+            if (!state.creator.description.trim()) {
+                state.creator.description = 'Questionario personalizzato pronto per una sfida a squadre!';
+            }
+            const sampleCatNames = ['Cultura Generale', 'Cinema & TV', 'Musica', 'Geografia', 'Curiosità'];
+            state.creator.categories.forEach((cat, cIdx) => {
+                if (!cat.name.trim()) {
+                    cat.name = sampleCatNames[cIdx] || `Categoria ${cIdx + 1}`;
+                }
+                cat.questions.forEach((q, qIdx) => {
+                    if (!q.text.trim()) {
+                        q.text = `Domanda #${qIdx + 1} di ${cat.name} (valore ${q.points} ${q.points === 1 ? 'punto' : 'punti'})?`;
+                    }
+                    if (!q.answer.trim()) {
+                        q.answer = `Risposta corretta #${qIdx + 1} per ${cat.name}`;
+                    }
+                });
+            });
+            showToast('Campi vuoti compilati con esempi!', 'info');
+            renderApp();
+        }
+
+        function renderCreatorView() {
+            const c = state.creator;
+            const activeCat = c.categories[c.activeCategoryTab];
+            const activeTheme = CATEGORY_THEMES.find(t => t.id === activeCat.themeId) || CATEGORY_THEMES[0];
+
+            const completedCatsCount = c.categories.filter(cat =>
+                cat.name.trim() !== '' && cat.questions.every(q => q.text.trim() !== '' && q.answer.trim() !== '')
+            ).length;
+
+            return `
+                <div class="max-w-5xl mx-auto">
+                    <!-- Banner Creatore -->
+                    <div class="bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white mb-6 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Modalità Creatore Questionari
+                            </span>
+                            <h1 class="text-2xl sm:text-4xl font-bold">Crea il tuo Tabellone Quiz</h1>
+                            <p class="text-purple-100 text-sm mt-1">Imposta da 3 a 5 categorie e da 3 a 5 domande ciascuna (valore da 1 a 5 punti).</p>
+                        </div>
+                        <button onclick="fillSampleCreatorData()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 shrink-0">
+                            <i class="fa-solid fa-bolt"></i> Compila Esempi Mancanti
+                        </button>
+                    </div>
+
+                    <!-- STEP 1: DETTAGLI E DIMENSIONI GRIGLIA -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm mb-6">
+                        <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 text-sm flex items-center justify-center font-extrabold">1</span>
+                            <span>Titolo e Struttura del Tabellone</span>
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Titolo Questionario *</label>
+                                <input
+                                    type="text"
+                                    value="${escapeHtml(c.title)}"
+                                    oninput="state.creator.title = this.value"
+                                    placeholder="Es. Quiz Compleanno Marco"
+                                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-sm font-semibold"
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nome Creatore</label>
+                                <input
+                                    type="text"
+                                    value="${escapeHtml(c.author)}"
+                                    oninput="state.creator.author = this.value"
+                                    placeholder="Es. Marco"
+                                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-sm font-semibold"
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Descrizione (opzionale)</label>
+                                <input
+                                    type="text"
+                                    value="${escapeHtml(c.description)}"
+                                    oninput="state.creator.description = this.value"
+                                    placeholder="Es. Sfida tra amici su cinema, sport e curiosità"
+                                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-sm font-semibold"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Selettori 3..5 Categorie e 3..5 Domande -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Numero di Categorie (Min 3 - Max 5)</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    ${[3, 4, 5].map(n => `
+                                        <button type="button" onclick="setCreatorGridSize(${n}, ${c.numQuestions})" class="py-2.5 rounded-xl font-bold text-sm transition-all ${c.numCategories === n ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">
+                                            ${n} Categorie
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Domande per Categoria (Min 3 - Max 5)</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    ${[3, 4, 5].map(n => `
+                                        <button type="button" onclick="setCreatorGridSize(${c.numCategories}, ${n})" class="py-2.5 rounded-xl font-bold text-sm transition-all ${c.numQuestions === n ? 'bg-fuchsia-600 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">
+                                            ${n} Domande
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: EDITOR CATEGORIE E DOMANDE -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm mb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-fuchsia-100 text-fuchsia-600 text-sm flex items-center justify-center font-extrabold">2</span>
+                                <span>Compila Categorie e Domande (${completedCatsCount}/${c.numCategories} pronte)</span>
+                            </h2>
+                            <span class="text-xs font-bold text-slate-500">Totale griglia: ${c.numCategories * c.numQuestions} domande</span>
+                        </div>
+
+                        <!-- Tab Categorie -->
+                        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-slate-100">
+                            ${c.categories.map((cat, idx) => {
+                                const isComplete = cat.name.trim() !== '' && cat.questions.every(q => q.text.trim() !== '' && q.answer.trim() !== '');
+                                const isActive = c.activeCategoryTab === idx;
+                                return `
+                                    <button type="button" onclick="SFX.click(); state.creator.activeCategoryTab = ${idx}; renderApp();" class="px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 border-2 ${isActive ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">
+                                        <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center ${isComplete ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+                                            ${isComplete ? '<i class="fa-solid fa-check"></i>' : idx + 1}
+                                        </span>
+                                        <span>${cat.name.trim() ? escapeHtml(cat.name) : `Categoria ${idx + 1}`}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Configurazione Categoria Attiva -->
+                        <div class="rounded-2xl p-5 bg-gradient-to-r ${activeTheme.headerBg} text-white mb-6 shadow-md">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                                <div class="md:col-span-1">
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-white/90 mb-1">Nome Categoria ${c.activeCategoryTab + 1} *</label>
+                                    <input
+                                        type="text"
+                                        value="${escapeHtml(activeCat.name)}"
+                                        oninput="state.creator.categories[${c.activeCategoryTab}].name = this.value"
+                                        placeholder="Es. Storia, Cinema, Calcio..."
+                                        class="w-full px-4 py-2.5 rounded-xl bg-white text-slate-800 placeholder-slate-400 font-bold text-sm focus:outline-none shadow-sm"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-white/90 mb-1">Colore Colonna</label>
+                                    <div class="flex items-center gap-2">
+                                        ${CATEGORY_THEMES.map(theme => `
+                                            <button type="button" onclick="SFX.click(); state.creator.categories[${c.activeCategoryTab}].themeId = '${theme.id}'; renderApp();" class="w-8 h-8 rounded-full bg-gradient-to-br ${theme.headerBg} border-2 ${activeCat.themeId === theme.id ? 'border-white scale-110 ring-2 ring-black/30' : 'border-white/50 opacity-80'} transition-transform"></button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-white/90 mb-1">Icona</label>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${CATEGORY_ICONS.slice(0, 8).map(ic => `
+                                            <button type="button" onclick="SFX.click(); state.creator.categories[${c.activeCategoryTab}].icon = '${ic}'; renderApp();" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-all ${activeCat.icon === ic ? 'bg-white text-slate-900 shadow-sm scale-105' : 'bg-black/20 text-white hover:bg-black/30'}">
+                                                <i class="fa-solid ${ic}"></i>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista Domande della Categoria Attiva -->
+                        <div class="space-y-4">
+                            ${activeCat.questions.map((q, qIdx) => `
+                                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 hover:border-indigo-300 transition-colors">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                        <span class="font-display font-bold text-base text-slate-800">
+                                            Domanda #${qIdx + 1}
+                                        </span>
+
+                                        <!-- Selettore Difficoltà / Punteggio da 1 a 5 -->
+                                        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
+                                            <span class="text-xs font-bold text-slate-500 mr-1">Difficoltà / Punti:</span>
+                                            ${[1, 2, 3, 4, 5].map(pt => `
+                                                <button type="button" onclick="SFX.click(); state.creator.categories[${c.activeCategoryTab}].questions[${qIdx}].points = ${pt}; renderApp();" class="w-7 h-7 rounded-lg text-xs font-extrabold transition-all ${q.points === pt ? 'bg-amber-400 text-slate-900 shadow-sm scale-105' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
+                                                    ${pt}
+                                                </button>
+                                            `).join('')}
+                                            <span class="hidden sm:inline text-[11px] font-bold text-amber-700 ml-1.5">(${DIFFICULTY_LABELS[q.points]})</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Testo della Domanda (da leggere/mostrare) *</label>
+                                            <input
+                                                type="text"
+                                                value="${escapeHtml(q.text)}"
+                                                oninput="state.creator.categories[${c.activeCategoryTab}].questions[${qIdx}].text = this.value"
+                                                placeholder="Scrivi qui la domanda..."
+                                                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium"
+                                            >
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold uppercase text-emerald-600 mb-1">Risposta Esatta (verrà rivelata dopo) *</label>
+                                            <input
+                                                type="text"
+                                                value="${escapeHtml(q.answer)}"
+                                                oninput="state.creator.categories[${c.activeCategoryTab}].questions[${qIdx}].answer = this.value"
+                                                placeholder="Scrivi qui la soluzione..."
+                                                class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50/40 border border-emerald-200 focus:border-emerald-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800"
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- PULSANTE PUBBLICA QUESTIONARIO -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <div class="text-sm text-slate-500">
+                            Una volta pubblicato, riceverai il <strong>Codice Quiz Portatile</strong> da incollare in <strong>Importa</strong>.
+                        </div>
+                        <button onclick="publishCreatorBoard()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-base btn-3d btn-3d-emerald flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span>Pubblica Questionario</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function publishCreatorBoard() {
+            const c = state.creator;
+            if (!c.title.trim()) {
+                SFX.wrong();
+                showToast('Inserisci un titolo per il questionario!', 'error');
+                return;
+            }
+
+            for (let i = 0; i < c.categories.length; i++) {
+                const cat = c.categories[i];
+                if (!cat.name.trim()) {
+                    SFX.wrong();
+                    state.creator.activeCategoryTab = i;
+                    renderApp();
+                    showToast(`Inserisci il nome della Categoria ${i + 1}!`, 'error');
+                    return;
+                }
+                for (let j = 0; j < cat.questions.length; j++) {
+                    const q = cat.questions[j];
+                    if (!q.text.trim() || !q.answer.trim()) {
+                        SFX.wrong();
+                        state.creator.activeCategoryTab = i;
+                        renderApp();
+                        showToast(`Completa domanda e risposta #${j + 1} in "${cat.name}"!`, 'error');
+                        return;
+                    }
+                }
+            }
+
+            const newBoard = {
+                id: 'board-' + Date.now(),
+                title: c.title.trim(),
+                description: c.description.trim() || `Tabellone da ${c.numCategories} categorie × ${c.numQuestions} domande.`,
+                author: c.author.trim() || 'Creazione Utente',
+                isCustom: true,
+                categories: JSON.parse(JSON.stringify(c.categories))
+            };
+
+            saveCustomBoard(newBoard);
+            const code = await encodeBoardToCode(newBoard);
+
+            SFX.fanfare();
+            launchConfetti();
+            initCreatorState();
+            openCreatedCodeModal(code);
+        }
+
+        /* ==========================================================================
+           9. VISTA CONFIGURAZIONE SQUADRE (DA 2 A 10 SQUADRE)
+           ========================================================================== */
+        function openSetup(boardId, pushUrl = true) {
+            const board = state.boards.find(b => b.id === boardId);
+            if (!board) return;
+
+            SFX.click();
+            state.setup.boardId = boardId;
+            state.setup.numTeams = 3;
+            state.setup.startingTeamIndex = 0;
+            state.setup.teams = TEAM_PRESETS.slice(0, 10).map((preset, idx) => ({
+                ...preset,
+                customName: preset.name,
+                index: idx
+            }));
+
+            if (pushUrl) {
+                window.history.replaceState({}, '', getBaseUrl() + '?quiz=' + encodeURIComponent(boardId));
+            }
+            navigateTo('setup', false);
+        }
+
+        function setSetupTeamCount(count) {
+            SFX.click();
+            state.setup.numTeams = count;
+            if (state.setup.startingTeamIndex >= count) {
+                state.setup.startingTeamIndex = 0;
+            }
+            renderApp();
+        }
+
+        function renderSetupView() {
+            const board = state.boards.find(b => b.id === state.setup.boardId);
+            if (!board) return renderHomeView();
+
+            const activeTeams = state.setup.teams.slice(0, state.setup.numTeams);
+
+            return `
+                <div class="max-w-4xl mx-auto">
+                    <button onclick="navigateTo('home')" class="mb-5 inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-600 transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i> Torna ai tabelloni
+                    </button>
+
+                    <!-- Riepilogo Tabellone Selezionato -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm mb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold mb-2">
+                                    <i class="fa-solid fa-tv"></i> Modalità Schermo Condiviso
+                                </span>
+                                <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">${escapeHtml(board.title)}</h1>
+                                <p class="text-slate-500 text-sm mt-1">${board.categories.length} Categorie • ${board.categories.reduce((s, c) => s + c.questions.length, 0)} Domande totali</p>
+                            </div>
+                        </div>
+
+                        <!-- STEP 1: QUANTE SQUADRE? (2 - 10) -->
+                        <div class="mt-6">
+                            <label class="block text-sm font-bold text-slate-700 mb-3 flex items-center justify-between">
+                                <span>1. Quante squadre partecipano? (Min 2 - Max 10)</span>
+                                <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">${state.setup.numTeams} Squadre</span>
+                            </label>
+                            <div class="grid grid-cols-5 sm:grid-cols-9 gap-2">
+                                ${[2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => `
+                                    <button type="button" onclick="setSetupTeamCount(${num})" class="py-3 rounded-2xl font-display font-bold text-lg transition-all ${state.setup.numTeams === num ? 'bg-indigo-600 text-white shadow-md scale-105' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                                        ${num}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- STEP 2: PERSONALIZZA NOMI SQUADRE E CHI INIZIA -->
+                        <div class="mt-8">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                                <label class="text-sm font-bold text-slate-700">2. Personalizza i nomi e scegli chi inizia il primo turno</label>
+                                <span class="text-xs text-slate-400 font-medium">Clicca la stellina per far iniziare quella squadra</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                ${activeTeams.map((team, idx) => {
+                                    const isStarter = state.setup.startingTeamIndex === idx;
+                                    return `
+                                        <div class="flex items-center gap-2.5 p-2.5 rounded-2xl border-2 transition-all ${isStarter ? `${team.border} ${team.lightBg} shadow-sm` : 'border-slate-200 bg-white'}">
+                                            <div class="w-11 h-11 rounded-xl ${team.bg} text-white text-xl flex items-center justify-center shrink-0 shadow-sm">
+                                                ${team.emoji}
+                                            </div>
+                                            <input
+                                                type="text"
+                                                value="${escapeHtml(team.customName)}"
+                                                oninput="state.setup.teams[${idx}].customName = this.value"
+                                                placeholder="${team.name}"
+                                                class="w-full bg-transparent font-bold text-sm text-slate-800 focus:outline-none px-1"
+                                            >
+                                            <button type="button" onclick="SFX.click(); state.setup.startingTeamIndex = ${idx}; renderApp();" title="Imposta come prima squadra di turno" class="px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-colors ${isStarter ? 'bg-amber-400 text-slate-900 shadow-sm' : 'bg-slate-100 text-slate-400 hover:text-slate-700'}">
+                                                ${isStarter ? '<i class="fa-solid fa-star mr-1"></i>Inizia' : '<i class="fa-regular fa-star"></i>'}
+                                            </button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- REGOLE RAPIDE -->
+                        <div class="mt-8 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3 text-xs sm:text-sm text-amber-900">
+                            <i class="fa-solid fa-circle-info text-amber-500 text-lg mt-0.5"></i>
+                            <div>
+                                <strong>Come si gioca:</strong> La squadra di turno sceglie una casella dal tabellone. I giocatori rispondono <strong>a voce</strong>, poi si preme <em>"Mostra Risposta Esatta"</em>. Se la risposta è <strong>Giusta</strong> si guadagnano da <strong>+1 a +5 punti</strong>; se è <strong>Sbagliata</strong> si perdono gli stessi punti (<strong>-1 a -5</strong>).
+                            </div>
+                        </div>
+
+                        <!-- AVVIA PARTITA -->
+                        <div class="mt-6">
+                            <button onclick="startMatch()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-lg btn-3d btn-3d-emerald flex items-center justify-center gap-3">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Inizia la Partita con ${state.setup.numTeams} Squadre!</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startMatch() {
+            const board = state.boards.find(b => b.id === state.setup.boardId);
+            if (!board) return;
+
+            SFX.openCard();
+            const teams = state.setup.teams.slice(0, state.setup.numTeams).map((t, idx) => ({
+                id: idx,
+                name: t.customName.trim() || t.name,
+                emoji: t.emoji,
+                bg: t.bg,
+                lightBg: t.lightBg,
+                border: t.border,
+                text: t.text,
+                ring: t.ring,
+                score: 0,
+                correctCount: 0,
+                wrongCount: 0
+            }));
+
+            state.game = {
+                board: JSON.parse(JSON.stringify(board)),
+                teams,
+                currentTurnTeamIndex: state.setup.startingTeamIndex,
+                playedCells: {},
+                activeCell: null,
+                answerRevealed: false,
+                lastResult: null
+            };
+
+            navigateTo('play', false);
+        }
+
+        /* ==========================================================================
+           10. VISTA PARTITA SU SCHERMO CONDIVISO (TABELLONE + SCOREBOARD)
+           ========================================================================== */
+        function renderPlayView() {
+            const g = state.game;
+            const board = g.board;
+            const numCats = board.categories.length;
+            const maxRows = Math.max(...board.categories.map(c => c.questions.length));
+            const totalCells = board.categories.reduce((acc, c) => acc + c.questions.length, 0);
+            const playedCount = Object.keys(g.playedCells).length;
+            const currentTeam = g.teams[g.currentTurnTeamIndex];
+
+            return `
+                <!-- BARRA SUPERIORE TURNO E CONTROLLI -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl ${currentTeam.bg} text-white text-2xl flex items-center justify-center shadow-sm animate-bounce-short">
+                            ${currentTeam.emoji}
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Turno di scelta</span>
+                            <span class="font-display font-bold text-lg sm:text-xl ${currentTeam.text}">
+                                ${escapeHtml(currentTeam.name)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">
+                            Caselle: ${playedCount}/${totalCells}
+                        </span>
+                        <button onclick="finishGameEarly()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-flag-checkered"></i>
+                            <span>Podio Finale</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SCOREBOARD SQUADRE (2 - 10 SQUADRE) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3 mb-6">
+                    ${g.teams.map((team, idx) => {
+                        const isTurn = idx === g.currentTurnTeamIndex;
+                        return `
+                            <button onclick="setManualTurn(${idx})" title="Clicca per passare il turno a ${escapeHtml(team.name)}" class="text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden ${isTurn ? `${team.border} ${team.lightBg} shadow-md scale-[1.02]` : 'border-slate-200 bg-white hover:border-slate-300 opacity-90'}">
+                                ${isTurn ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md ${team.bg} text-white text-[9px] font-extrabold uppercase tracking-wider">Turno</span>` : ''}
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-lg">${team.emoji}</span>
+                                    <span class="font-bold text-xs sm:text-sm text-slate-800 truncate pr-8">${escapeHtml(team.name)}</span>
+                                </div>
+                                <div class="flex items-baseline justify-between">
+                                    <span class="font-display font-bold text-2xl sm:text-3xl ${team.score < 0 ? 'text-rose-600' : team.text}">
+                                        ${team.score} <span class="text-xs font-sans font-bold text-slate-400">pt</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-400">
+                                        <span class="text-emerald-600">✓${team.correctCount}</span> <span class="text-rose-500">✗${team.wrongCount}</span>
+                                    </span>
+                                </div>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <!-- TABELLONE DI GIOCO (GRIGLIA CATEGORIE x DOMANDE) -->
+                <div class="overflow-x-auto pb-4">
+                    <div class="min-w-[680px] grid gap-3" style="grid-template-columns: repeat(${numCats}, minmax(0, 1fr));">
+                        <!-- Intestazioni Categorie -->
+                        ${board.categories.map(cat => {
+                            const theme = CATEGORY_THEMES.find(t => t.id === cat.themeId) || CATEGORY_THEMES[0];
+                            return `
+                                <div class="rounded-2xl bg-gradient-to-br ${theme.headerBg} text-white p-4 text-center shadow-md flex flex-col items-center justify-center min-h-[84px]">
+                                    <i class="fa-solid ${cat.icon} text-xl mb-1.5 opacity-90"></i>
+                                    <h3 class="font-display font-bold text-base sm:text-lg leading-tight">${escapeHtml(cat.name)}</h3>
+                                </div>
+                            `;
+                        }).join('')}
+
+                        <!-- Righe Domande -->
+                        ${Array.from({ length: maxRows }).map((_, rowIdx) =>
+                            board.categories.map((cat, catIdx) => {
+                                const q = cat.questions[rowIdx];
+                                if (!q) return `<div></div>`;
+
+                                const cellKey = `${catIdx}-${rowIdx}`;
+                                const played = g.playedCells[cellKey];
+                                const theme = CATEGORY_THEMES.find(t => t.id === cat.themeId) || CATEGORY_THEMES[0];
+
+                                if (played) {
+                                    const scoredTeam = g.teams[played.teamIndex];
+                                    const isCorrect = played.status === 'correct';
+                                    return `
+                                        <div class="rounded-2xl p-3 border-2 ${isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex flex-col items-center justify-center min-h-[96px] text-center select-none opacity-80">
+                                            <span class="text-xs font-extrabold ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                                                ${isCorrect ? `+${q.points} pt` : `-${q.points} pt`}
+                                            </span>
+                                            <span class="text-xs font-bold text-slate-600 mt-1 line-clamp-1">
+                                                ${scoredTeam ? `${scoredTeam.emoji} ${escapeHtml(scoredTeam.name)}` : ''}
+                                            </span>
+                                        </div>
+                                    `;
+                                }
+
+                                return `
+                                    <button onclick="openQuestionCell(${catIdx}, ${rowIdx})" class="tile-3d rounded-2xl bg-gradient-to-br ${theme.tileBg} border-2 p-3 flex flex-col items-center justify-center min-h-[96px] cursor-pointer group">
+                                        <span class="font-display font-bold text-3xl sm:text-4xl tracking-tight group-hover:scale-110 transition-transform">
+                                            ${q.points} <span class="text-sm font-sans font-extrabold uppercase">${q.points === 1 ? 'pt' : 'pti'}</span>
+                                        </span>
+                                        <span class="text-[11px] font-bold uppercase tracking-wider opacity-70 mt-1">
+                                            ${DIFFICULTY_LABELS[q.points]}
+                                        </span>
+                                    </button>
+                                `;
+                            }).join('')
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setManualTurn(teamIdx) {
+            SFX.click();
+            state.game.currentTurnTeamIndex = teamIdx;
+            renderApp();
+        }
+
+        /* ==========================================================================
+           11. MODALE DOMANDA A VOCE, RIVELAZIONE RISPOSTA & ASSEGNAZIONE PUNTI
+           ========================================================================== */
+        function openQuestionCell(catIdx, qIdx) {
+            const cellKey = `${catIdx}-${qIdx}`;
+            if (state.game.playedCells[cellKey]) return;
+
+            SFX.openCard();
+            state.game.activeCell = { catIdx, qIdx };
+            state.game.answerRevealed = false;
+            state.game.lastResult = null;
+            renderQuestionModal();
+        }
+
+        function renderQuestionModal() {
+            const g = state.game;
+            if (!g.activeCell) return;
+
+            const { catIdx, qIdx } = g.activeCell;
+            const cat = g.board.categories[catIdx];
+            const q = cat.questions[qIdx];
+            const theme = CATEGORY_THEMES.find(t => t.id === cat.themeId) || CATEGORY_THEMES[0];
+            const activeTeam = g.teams[g.currentTurnTeamIndex];
+
+            const modal = document.getElementById('question-modal');
+            const content = document.getElementById('question-modal-content');
+
+            content.innerHTML = `
+                <!-- Header Colorato Categoria & Punti -->
+                <div class="bg-gradient-to-r ${theme.headerBg} text-white px-6 py-5 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl">
+                            <i class="fa-solid ${cat.icon}"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-white/85 block">Categoria</span>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl">${escapeHtml(cat.name)}</h3>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="px-4 py-2 rounded-2xl bg-white text-slate-900 font-display font-bold text-lg sm:text-xl shadow-md">
+                            Valore: ${q.points} ${q.points === 1 ? 'punto' : 'punti'}
+                        </div>
+                        ${!g.answerRevealed ? `
+                            <button onclick="closeQuestionModal()" title="Chiudi senza assegnare punti" class="w-10 h-10 rounded-xl bg-black/20 hover:bg-black/30 text-white flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- Corpo Domanda -->
+                <div class="p-6 sm:p-10">
+                    <!-- Squadra che sta rispondendo -->
+                    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Risponde la squadra:</span>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl ${activeTeam.bg} text-white font-bold text-sm shadow-sm">
+                                ${activeTeam.emoji} ${escapeHtml(activeTeam.name)}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                            <span class="text-[11px] font-bold text-slate-400 mr-1">Cambia squadra:</span>
+                            ${g.teams.map((t, idx) => `
+                                <button onclick="changeAnsweringTeam(${idx})" title="${escapeHtml(t.name)}" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-all ${idx === g.currentTurnTeamIndex ? `${t.bg} text-white scale-110 shadow-sm` : 'bg-white border border-slate-200 hover:bg-slate-100'}">
+                                    ${t.emoji}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Testo Grande della Domanda -->
+                    <div class="text-center my-6 sm:my-8">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-4">
+                            <i class="fa-solid fa-microphone-lines"></i> Rispondete a voce!
+                        </span>
+                        <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-800 leading-snug">
+                            ${escapeHtml(q.text)}
+                        </h2>
+                    </div>
+
+                    <!-- Area Risposta Esatta & Pulsanti Giusta/Sbagliata -->
+                    ${!g.answerRevealed ? `
+                        <div class="mt-8 text-center">
+                            <button onclick="revealQuestionAnswer()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-base sm:text-lg btn-3d btn-3d-indigo inline-flex items-center gap-3">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>Mostra Risposta Esatta</span>
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="mt-6 animate-pop">
+                            <!-- Box Risposta Esatta -->
+                            <div class="p-5 sm:p-6 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center mb-6">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 block mb-1">Risposta Esatta</span>
+                                <p class="font-display font-bold text-2xl sm:text-3xl text-indigo-950">
+                                    ${escapeHtml(q.answer)}
+                                </p>
+                            </div>
+
+                            <!-- Pulsanti Giusta (+X) o Sbagliata (-X) -->
+                            <p class="text-center text-xs sm:text-sm font-bold text-slate-500 mb-3">
+                                Com’è stata la risposta di <span class="text-slate-800">${escapeHtml(activeTeam.name)}</span>?
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <button onclick="resolveQuestion(true)" class="py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-base sm:text-lg btn-3d btn-3d-emerald flex items-center justify-center gap-3">
+                                    <i class="fa-solid fa-circle-check text-2xl"></i>
+                                    <div class="text-left">
+                                        <span class="block leading-tight">Risposta Giusta</span>
+                                        <span class="text-xs font-bold text-emerald-100">+${q.points} ${q.points === 1 ? 'punto' : 'punti'} a ${escapeHtml(activeTeam.name)}</span>
+                                    </div>
+                                </button>
+
+                                <button onclick="resolveQuestion(false)" class="py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-extrabold text-base sm:text-lg btn-3d btn-3d-rose flex items-center justify-center gap-3">
+                                    <i class="fa-solid fa-circle-xmark text-2xl"></i>
+                                    <div class="text-left">
+                                        <span class="block leading-tight">Risposta Sbagliata</span>
+                                        <span class="text-xs font-bold text-rose-100">-${q.points} ${q.points === 1 ? 'punto' : 'punti'} a ${escapeHtml(activeTeam.name)}</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function changeAnsweringTeam(teamIdx) {
+            SFX.click();
+            state.game.currentTurnTeamIndex = teamIdx;
+            renderQuestionModal();
+            renderApp();
+        }
+
+        function revealQuestionAnswer() {
+            SFX.reveal();
+            state.game.answerRevealed = true;
+            renderQuestionModal();
+        }
+
+        function resolveQuestion(isCorrect) {
+            const g = state.game;
+            if (!g.activeCell) return;
+
+            const { catIdx, qIdx } = g.activeCell;
+            const q = g.board.categories[catIdx].questions[qIdx];
+            const teamIdx = g.currentTurnTeamIndex;
+            const team = g.teams[teamIdx];
+            const delta = isCorrect ? q.points : -q.points;
+
+            team.score += delta;
+            if (isCorrect) {
+                team.correctCount += 1;
+                SFX.correct();
+                showToast(`${team.emoji} ${team.name}: +${q.points} punti!`, 'success');
+            } else {
+                team.wrongCount += 1;
+                SFX.wrong();
+                showToast(`${team.emoji} ${team.name}: -${q.points} punti!`, 'error');
+            }
+
+            const cellKey = `${catIdx}-${qIdx}`;
+            g.playedCells[cellKey] = {
+                status: isCorrect ? 'correct' : 'wrong',
+                teamIndex: teamIdx,
+                pointsDelta: delta
+            };
+
+            g.currentTurnTeamIndex = (teamIdx + 1) % g.teams.length;
+            closeQuestionModal();
+
+            const totalCells = g.board.categories.reduce((acc, c) => acc + c.questions.length, 0);
+            if (Object.keys(g.playedCells).length >= totalCells) {
+                SFX.fanfare();
+                launchConfetti();
+                navigateTo('podium', false);
+            } else {
+                renderApp();
+            }
+        }
+
+        function closeQuestionModal() {
+            state.game.activeCell = null;
+            const modal = document.getElementById('question-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function finishGameEarly() {
+            openConfirmModal(
+                'Terminare subito e andare al Podio?',
+                'Verrà mostrata la classifica finale con i punteggi attuali delle squadre.',
+                () => {
+                    closeConfirmModal();
+                    SFX.fanfare();
+                    launchConfetti();
+                    navigateTo('podium', false);
+                }
+            );
+        }
+
+        /* ==========================================================================
+           12. VISTA PODIO FINALE
+           ========================================================================== */
+        function renderPodiumView() {
+            const g = state.game;
+            const sortedTeams = [...g.teams].sort((a, b) => b.score - a.score);
+            const topScore = sortedTeams[0]?.score ?? 0;
+            const winners = sortedTeams.filter(t => t.score === topScore);
+
+            return `
+                <div class="max-w-4xl mx-auto text-center">
+                    <div class="bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 rounded-3xl p-8 sm:p-10 text-white shadow-xl mb-8 relative overflow-hidden">
+                        <div class="w-20 h-20 rounded-3xl bg-amber-400 text-slate-900 text-4xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-float">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider mb-2">
+                            Partita Conclusa • ${escapeHtml(g.board.title)}
+                        </span>
+                        <h1 class="text-3xl sm:text-5xl font-bold mb-2">
+                            ${winners.length > 1
+                                ? `Pareggio al Vertice: ${winners.map(w => `${w.emoji} ${escapeHtml(w.name)}`).join(' & ')}!`
+                                : `Vince ${winners[0].emoji} ${escapeHtml(winners[0].name)}!`
+                            }
+                        </h1>
+                        <p class="text-indigo-100 text-base sm:text-lg font-semibold">
+                            Punteggio finale: <span class="text-amber-300 font-extrabold">${topScore} punti</span>
+                        </p>
+                    </div>
+
+                    <!-- Classifica Completa -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm text-left mb-8">
+                        <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-ranking-star text-amber-500"></i>
+                            <span>Classifica Finale delle Squadre</span>
+                        </h2>
+
+                        <div class="space-y-3">
+                            ${sortedTeams.map((team, idx) => {
+                                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                                return `
+                                    <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border-2 ${idx === 0 ? 'border-amber-400 bg-amber-50/60' : 'border-slate-100 bg-slate-50/60'}">
+                                        <div class="flex items-center gap-3.5">
+                                            <span class="font-display font-bold text-xl w-8 text-center">${medal}</span>
+                                            <div class="w-11 h-11 rounded-xl ${team.bg} text-white text-xl flex items-center justify-center shadow-sm">
+                                                ${team.emoji}
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold text-base sm:text-lg text-slate-800">${escapeHtml(team.name)}</h3>
+                                                <p class="text-xs font-semibold text-slate-500">
+                                                    <span class="text-emerald-600">${team.correctCount} giuste</span> • <span class="text-rose-500">${team.wrongCount} sbagliate</span>
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="text-right">
+                                            <span class="font-display font-bold text-2xl sm:text-3xl ${team.score < 0 ? 'text-rose-600' : 'text-indigo-700'}">
+                                                ${team.score}
+                                            </span>
+                                            <span class="text-xs font-bold text-slate-400 block">punti</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button onclick="openSetup('${g.board.id}')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-base btn-3d btn-3d-indigo flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Rivincita sullo stesso Tabellone</span>
+                        </button>
+                        <button onclick="navigateTo('home')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-base transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-table-cells"></i>
+                            <span>Scegli un Altro Questionario</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           13. MODALI CODICE POST-CREAZIONE, IMPORTAZIONE & CONFERMA
+           ========================================================================== */
+        function openCreatedCodeModal(code) {
+            document.getElementById('created-portable-code').value = code;
+            const modal = document.getElementById('created-code-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCreatedCodeModal() {
+            const modal = document.getElementById('created-code-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openImportModal() {
+            SFX.click();
+            state.parsedImportBoard = null;
+            document.getElementById('import-text-input').value = '';
+            document.getElementById('import-file-input').value = '';
+            const preview = document.getElementById('import-preview-box');
+            preview.classList.add('hidden');
+            document.getElementById('import-confirm-btn').disabled = true;
+
+            const modal = document.getElementById('import-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeImportModal() {
+            const modal = document.getElementById('import-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function previewImportInput() {
+            const raw = document.getElementById('import-text-input').value;
+            const preview = document.getElementById('import-preview-box');
+            const confirmBtn = document.getElementById('import-confirm-btn');
+
+            if (!raw.trim()) {
+                state.parsedImportBoard = null;
+                preview.classList.add('hidden');
+                confirmBtn.disabled = true;
+                return;
+            }
+
+            try {
+                const board = await decodeBoardFromInput(raw);
+                state.parsedImportBoard = board;
+                const numCats = board.categories.length;
+                const numQs = board.categories.reduce((acc, c) => acc + c.questions.length, 0);
+
+                preview.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-950';
+                preview.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase text-emerald-600 mb-1">
+                        <i class="fa-solid fa-circle-check"></i> Questionario Riconosciuto
+                    </div>
+                    <h4 class="font-display font-bold text-lg">${escapeHtml(board.title)}</h4>
+                    <p class="text-xs text-emerald-800 mt-0.5">Autore: <strong>${escapeHtml(board.author)}</strong> • ${numCats} Categorie • ${numQs} Domande</p>
+                `;
+                preview.classList.remove('hidden');
+                confirmBtn.disabled = false;
+            } catch (err) {
+                state.parsedImportBoard = null;
+                preview.className = 'rounded-2xl p-3.5 border border-rose-200 bg-rose-50 text-rose-800 text-xs font-semibold';
+                preview.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> ${escapeHtml(err.message)}`;
+                preview.classList.remove('hidden');
+                confirmBtn.disabled = true;
+            }
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('import-text-input').value = e.target.result;
+                previewImportInput();
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmImportBoard() {
+            if (!state.parsedImportBoard) return;
+            const saved = saveCustomBoard(state.parsedImportBoard);
+            SFX.correct();
+            closeImportModal();
+            showToast(`"${saved.title}" importato nella tua libreria!`, 'success');
+            navigateTo('home');
+        }
+
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-desc').textContent = desc;
+            const yesBtn = document.getElementById('confirm-modal-yes-btn');
+            yesBtn.onclick = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* ==========================================================================
+           14. UTILITÀ: TOAST, ESCAPE HTML & CORIANDOLI
+           ========================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-pop pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let confettiAnimId = null;
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6'];
+            const pieces = Array.from({ length: 130 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: Math.random() * 4 - 2,
+                vy: Math.random() * 4 + 2.5,
+                rot: Math.random() * 360,
+                vRot: Math.random() * 8 - 4
+            }));
+
+            let frames = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 240) {
+                    confettiAnimId = requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            stopConfetti();
+            draw();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        /* ==========================================================================
+           15. AVVIO APPLICAZIONE
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadBoards();
+            handleInitialRoute();
+        });
+    </script>
+</body>
+</html>
