@@ -21,7 +21,7 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '300kb' }));
 
 // Servo solo l'HTML, nessun altro file della cartella.
-const HTML_FILE = 'LeoQuiz_con_quiz_casuale.html';
+const HTML_FILE = 'LeoQuiz.html';
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, HTML_FILE)));
 app.get('/' + HTML_FILE, (req, res) => res.sendFile(path.join(__dirname, HTML_FILE)));
 

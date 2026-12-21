@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LeoQuiz - Party Game a Squadre</title>
+    <title>LeoQuiz</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
@@ -136,36 +136,14 @@
                 </div>
                 <div class="text-left">
                     <span class="font-display font-bold text-xl sm:text-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent tracking-tight">LeoQuiz</span>
-                    <span class="hidden sm:block text-[11px] font-bold text-slate-400 -mt-1 uppercase tracking-wider">Party Game da Salotto</span>
                 </div>
             </button>
 
             <!-- Controlli Navigazione & Audio -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="openImportModal()" title="Importa un questionario da codice o file" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors">
-                    <i class="fa-solid fa-file-import"></i>
-                    <span class="hidden sm:inline">Importa</span>
-                </button>
-
-                <button onclick="copyShareLink('creator')" title="Copia link riservato ai creatori di questionari" class="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-fuchsia-200 text-xs font-bold transition-colors">
-                    <i class="fa-solid fa-link"></i>
-                    <span>Link Creatore</span>
-                </button>
-
                 <button id="sound-toggle-btn" onclick="toggleSound()" title="Attiva/Disattiva Suoni" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-indigo-600 flex items-center justify-center transition-colors">
                     <i id="sound-icon" class="fa-solid fa-volume-high"></i>
                 </button>
-
-                <div class="bg-slate-100 p-1 rounded-2xl flex items-center border border-slate-200/80">
-                    <button id="nav-player-btn" onclick="confirmNavigation('home')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-sm">
-                        <i class="fa-solid fa-tv"></i>
-                        <span>Tabelloni</span>
-                    </button>
-                    <button id="nav-creator-btn" onclick="confirmNavigation('creator')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Crea Quiz</span>
-                    </button>
-                </div>
             </div>
         </div>
     </header>
@@ -175,36 +153,16 @@
         <!-- Le viste vengono iniettate dinamicamente qui -->
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200/80 py-5 mt-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
-            <div class="flex items-center gap-2">
-                <span class="font-display font-bold text-slate-800 text-base">LeoQuiz</span>
-                <span>• Sfide a squadre da 2 a 10 team con condivisione a codice!</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <button onclick="openImportModal()" class="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-1.5 rounded-xl transition-colors">
-                    <i class="fa-solid fa-file-import"></i>
-                    <span>Importa Codice</span>
-                </button>
-                <button onclick="copyShareLink('creator')" class="text-fuchsia-700 hover:text-fuchsia-900 font-bold flex items-center gap-1.5 bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 px-3.5 py-1.5 rounded-xl transition-colors">
-                    <i class="fa-solid fa-share-from-square"></i>
-                    <span>Link Creatori</span>
-                </button>
-            </div>
-        </div>
-    </footer>
-
     <!-- MODALE DOMANDA A SCHERMO CONDIVISO -->
     <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
         <div id="question-modal-content" class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border-4 border-white/20 animate-pop my-auto">
         </div>
     </div>
 
-    <!-- MODALE POST-CREAZIONE: SOLO CODICE QUIZ PORTATILE -->
+    <!-- MODALE POST-CREAZIONE: LINK DEL QUIZ -->
     <div id="created-code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto text-center">
-            <button onclick="closeCreatedCodeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+            <button onclick="closeCreatedModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -213,67 +171,23 @@
             </div>
 
             <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Quiz Pubblicato!</h2>
-            <p class="text-slate-500 text-sm mb-6">Copia il codice qui sotto e incollalo nella sezione <strong>"Importa"</strong> per caricare il quiz.</p>
+            <p class="text-slate-500 text-sm mb-6">Condividi questo link per giocare al quiz.</p>
 
             <div class="text-left mb-6">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-key text-indigo-600"></i> Codice Quiz Portatile (Da incollare in "Importa")
+                    <i class="fa-solid fa-link text-indigo-600"></i> Link del quiz
                 </label>
                 <div class="flex items-center gap-2 bg-slate-50 border-2 border-indigo-200 rounded-2xl p-2">
-                    <input id="created-portable-code" type="text" readonly class="bg-transparent text-xs font-mono text-slate-700 w-full px-2 focus:outline-none">
-                    <button onclick="copyInputValue('created-portable-code', 'Codice Quiz Portatile copiato!')" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5">
+                    <input id="created-quiz-link" type="text" readonly class="bg-transparent text-xs font-mono text-slate-700 w-full px-2 focus:outline-none">
+                    <button onclick="copyInputValue('created-quiz-link', 'Link del quiz copiato!')" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5">
                         <i class="fa-regular fa-copy"></i> Copia
                     </button>
                 </div>
             </div>
 
-            <button onclick="closeCreatedCodeModal(); navigateTo('home');" class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+            <button onclick="closeCreatedModal(); navigateTo('home');" class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
                 Chiudi e torna ai Tabelloni
             </button>
-        </div>
-    </div>
-
-    <!-- MODALE IMPORTA QUESTIONARIO -->
-    <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto">
-            <button onclick="closeImportModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 text-2xl flex items-center justify-center mx-auto mb-3">
-                <i class="fa-solid fa-file-import"></i>
-            </div>
-
-            <h2 class="text-2xl font-bold text-center text-slate-800 mb-1">Importa un Questionario</h2>
-            <p class="text-center text-slate-500 text-sm mb-5">Incolla un <strong>Codice Quiz Portatile (QB1-...)</strong> oppure carica un file <strong>.json</strong>.</p>
-
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Codice Quiz Portatile</label>
-                    <textarea id="import-text-input" rows="4" oninput="previewImportInput()" placeholder="Incolla qui il codice QB1-..." class="w-full p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 focus:bg-white focus:outline-none text-xs font-mono text-slate-700 transition-colors"></textarea>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                    <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                        <i class="fa-solid fa-folder-open text-amber-500"></i> Oppure carica da file:
-                    </span>
-                    <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors">
-                        Scegli file .json
-                        <input type="file" id="import-file-input" accept=".json,application/json" onchange="handleImportFile(event)" class="hidden">
-                    </label>
-                </div>
-
-                <div id="import-preview-box" class="hidden rounded-2xl p-4 border"></div>
-
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button onclick="closeImportModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
-                        Annulla
-                    </button>
-                    <button id="import-confirm-btn" onclick="confirmImportBoard()" disabled class="py-3 px-4 rounded-2xl bg-emerald-600 disabled:bg-slate-300 disabled:shadow-none hover:bg-emerald-700 text-white font-bold text-sm btn-3d btn-3d-emerald transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-download"></i> Importa & Salva
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -329,12 +243,7 @@
             { name: 'I Fulmini', emoji: '⚡', bg: 'bg-blue-600', lightBg: 'bg-blue-50', border: 'border-blue-600', text: 'text-blue-700', ring: 'ring-blue-400' },
             { name: 'Le Volpi', emoji: '🦊', bg: 'bg-amber-500', lightBg: 'bg-amber-50', border: 'border-amber-500', text: 'text-amber-800', ring: 'ring-amber-400' },
             { name: 'Draghi Verdi', emoji: '🐉', bg: 'bg-emerald-600', lightBg: 'bg-emerald-50', border: 'border-emerald-600', text: 'text-emerald-800', ring: 'ring-emerald-400' },
-            { name: 'Pantere Viola', emoji: '🐆', bg: 'bg-purple-600', lightBg: 'bg-purple-50', border: 'border-purple-600', text: 'text-purple-800', ring: 'ring-purple-400' },
-            { name: 'Squali Blu', emoji: '🦈', bg: 'bg-cyan-600', lightBg: 'bg-cyan-50', border: 'border-cyan-600', text: 'text-cyan-800', ring: 'ring-cyan-400' },
-            { name: 'Fenicotteri', emoji: '🦩', bg: 'bg-pink-500', lightBg: 'bg-pink-50', border: 'border-pink-500', text: 'text-pink-700', ring: 'ring-pink-400' },
-            { name: 'Orsi Polari', emoji: '🐻‍❄️', bg: 'bg-slate-700', lightBg: 'bg-slate-100', border: 'border-slate-700', text: 'text-slate-800', ring: 'ring-slate-400' },
-            { name: 'Api Regine', emoji: '🐝', bg: 'bg-yellow-500', lightBg: 'bg-yellow-50', border: 'border-yellow-500', text: 'text-yellow-800', ring: 'ring-yellow-400' },
-            { name: 'Lupi Artici', emoji: '🐺', bg: 'bg-teal-600', lightBg: 'bg-teal-50', border: 'border-teal-600', text: 'text-teal-800', ring: 'ring-teal-400' }
+            { name: 'Pantere Viola', emoji: '🐆', bg: 'bg-purple-600', lightBg: 'bg-purple-50', border: 'border-purple-600', text: 'text-purple-800', ring: 'ring-purple-400' }
         ];
 
         const DEFAULT_BOARDS = [
@@ -1051,9 +960,7 @@
                 activeCell: null,
                 answerRevealed: false,
                 lastResult: null
-            },
-
-            parsedImportBoard: null
+            }
         };
 
         /* ==========================================================================
@@ -1113,136 +1020,14 @@
         }
 
         /* ==========================================================================
-           4. CODIFICA, COMPRESSIONE & DECODIFICA CODICE QUIZ PORTATILE (QB1-...)
+           4. PERSISTENZA SU DATABASE & GESTIONE URL
            ========================================================================== */
-        function bytesToBase64Url(bytes) {
-            let bin = '';
-            for (let i = 0; i < bytes.length; i++) {
-                bin += String.fromCharCode(bytes[i]);
-            }
-            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        }
-
-        function base64UrlToBytes(b64url) {
-            let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
-            while (b64.length % 4) b64 += '=';
-            const bin = atob(b64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) {
-                bytes[i] = bin.charCodeAt(i);
-            }
-            return bytes;
-        }
-
-        function compactBoard(board) {
-            return {
-                v: 1,
-                t: board.title,
-                d: board.description || '',
-                a: board.author || 'Creazione Utente',
-                c: board.categories.map(cat => [
-                    cat.name,
-                    cat.themeId,
-                    cat.icon,
-                    cat.questions.map(q => [q.text, q.answer, q.points])
-                ])
-            };
-        }
-
-        function expandBoard(compact) {
-            if (!compact || !compact.t || !Array.isArray(compact.c)) {
-                throw new Error('Formato questionario non valido');
-            }
-            if (compact.c.length < 3 || compact.c.length > 5) {
-                throw new Error('Il questionario deve avere da 3 a 5 categorie');
-            }
-            const categories = compact.c.map((catArr, idx) => {
-                const name = String(catArr[0] || `Categoria ${idx + 1}`).trim();
-                const themeId = CATEGORY_THEMES.some(t => t.id === catArr[1]) ? catArr[1] : CATEGORY_THEMES[idx % CATEGORY_THEMES.length].id;
-                const icon = CATEGORY_ICONS.includes(catArr[2]) ? catArr[2] : CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
-                const rawQs = Array.isArray(catArr[3]) ? catArr[3] : [];
-                if (rawQs.length < 3 || rawQs.length > 5) {
-                    throw new Error('Ogni categoria deve avere da 3 a 5 domande');
-                }
-                const questions = rawQs.map(qArr => ({
-                    text: String(qArr[0] || '').trim(),
-                    answer: String(qArr[1] || '').trim(),
-                    points: Math.min(5, Math.max(1, parseInt(qArr[2], 10) || 1))
-                }));
-                return { name, themeId, icon, questions };
-            });
-
-            return {
-                id: 'board-shared-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                title: String(compact.t).trim(),
-                description: String(compact.d || 'Tabellone importato da codice quiz.').trim(),
-                author: String(compact.a || 'Creazione Utente').trim(),
-                isCustom: true,
-                categories
-            };
-        }
-
-        async function encodeBoardToCode(board) {
-            const jsonStr = JSON.stringify(compactBoard(board));
-            const rawBytes = new TextEncoder().encode(jsonStr);
-
-            if (typeof CompressionStream !== 'undefined') {
-                try {
-                    const cs = new CompressionStream('deflate-raw');
-                    const writer = cs.writable.getWriter();
-                    writer.write(rawBytes);
-                    writer.close();
-                    const compressedBuf = await new Response(cs.readable).arrayBuffer();
-                    const compressedBytes = new Uint8Array(compressedBuf);
-                    if (compressedBytes.length < rawBytes.length) {
-                        return 'QB1-Z' + bytesToBase64Url(compressedBytes);
-                    }
-                } catch (e) {}
-            }
-            return 'QB1-U' + bytesToBase64Url(rawBytes);
-        }
-
-        async function decodeBoardFromInput(rawInput) {
-            let token = (rawInput || '').trim();
-            if (!token) throw new Error('Inserisci un codice quiz');
-
-            if (token.startsWith('{')) {
-                const parsed = JSON.parse(token);
-                if (parsed.categories && parsed.title) {
-                    return expandBoard(compactBoard(parsed));
-                }
-                return expandBoard(parsed);
-            }
-
-            if (token.startsWith('QB1-Z')) {
-                if (typeof DecompressionStream === 'undefined') {
-                    throw new Error('Browser non compatibile con la decompressione');
-                }
-                const compressedBytes = base64UrlToBytes(token.slice(5));
-                const ds = new DecompressionStream('deflate-raw');
-                const writer = ds.writable.getWriter();
-                writer.write(compressedBytes);
-                writer.close();
-                const decompressedBuf = await new Response(ds.readable).arrayBuffer();
-                const jsonStr = new TextDecoder().decode(decompressedBuf);
-                return expandBoard(JSON.parse(jsonStr));
-            } else if (token.startsWith('QB1-U')) {
-                const rawBytes = base64UrlToBytes(token.slice(5));
-                const jsonStr = new TextDecoder().decode(rawBytes);
-                return expandBoard(JSON.parse(jsonStr));
-            } else {
-                throw new Error('Codice non riconosciuto (deve iniziare con QB1-)');
-            }
-        }
-
         function isDuplicateBoard(newBoard) {
-            const sig = JSON.stringify(compactBoard(newBoard));
-            return state.boards.find(b => JSON.stringify(compactBoard(b)) === sig);
+            const sig = (b) => JSON.stringify([b.title, b.categories.map(c => [c.name, c.questions.map(q => [q.text, q.answer, q.points])])]);
+            const target = sig(newBoard);
+            return state.boards.find(b => sig(b) === target);
         }
 
-        /* ==========================================================================
-           5. PERSISTENZA LOCALSTORAGE & GESTIONE URL
-           ========================================================================== */
         function getWritePassword(force = false) {
             let pw = force ? null : sessionStorage.getItem('leoquiz-pw');
             if (!pw) {
@@ -1339,16 +1124,6 @@
             return window.location.origin + window.location.pathname;
         }
 
-        function copyShareLink(type) {
-            SFX.click();
-            if (type === 'creator') {
-                const url = getBaseUrl() + '?mode=creator';
-                navigator.clipboard.writeText(url).then(() => {
-                    showToast('Link Creatore copiato! Invialo a chi deve creare i quiz.', 'success');
-                });
-            }
-        }
-
         function copyInputValue(inputId, msg) {
             SFX.click();
             const input = document.getElementById(inputId);
@@ -1399,17 +1174,11 @@
             stopConfetti();
             closeQuestionModal();
 
-            const playerBtn = document.getElementById('nav-player-btn');
-            const creatorBtn = document.getElementById('nav-creator-btn');
             if (view === 'creator') {
-                creatorBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-fuchsia-600 shadow-sm';
-                playerBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
                 if (state.creator.categories.length === 0) initCreatorState();
                 if (pushUrl) window.history.replaceState({}, '', getBaseUrl() + '?mode=creator');
-            } else {
-                playerBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-sm';
-                creatorBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-                if (pushUrl && view === 'home') window.history.replaceState({}, '', getBaseUrl());
+            } else if (pushUrl && view === 'home') {
+                window.history.replaceState({}, '', getBaseUrl());
             }
 
             renderApp();
@@ -1460,15 +1229,11 @@
 
                     <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                         <div class="max-w-2xl">
-                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-bold mb-3 border border-white/25">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping"></span>
-                                <span>Tutti insieme su un solo schermo • 2–10 Squadre</span>
-                            </div>
                             <h1 class="text-3xl sm:text-5xl font-bold leading-tight mb-3">
                                 Scegli il Tabellone e <span class="text-amber-300">Sfida gli Amici!</span>
                             </h1>
                             <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
-                                Ogni questionario ha da <strong>3 a 5 categorie</strong> con domande da <strong>1 a 5 punti</strong>. Rispondete a voce, scoprite la soluzione e assegnate o togliete punti in tempo reale!
+                                Ogni questionario ha da <strong>3 a 5 categorie</strong> con domande da <strong>1 a 5 punti</strong>.
                             </p>
                         </div>
 
@@ -1476,10 +1241,6 @@
                             <button onclick="startRandomQuiz()" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-fuchsia-300 hover:bg-fuchsia-200 text-slate-900 font-extrabold text-sm sm:text-base btn-3d flex items-center justify-center gap-2 whitespace-nowrap">
                                 <i class="fa-solid fa-shuffle"></i>
                                 <span>Quiz Casuale</span>
-                            </button>
-                            <button onclick="openImportModal()" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-extrabold text-sm sm:text-base btn-3d btn-3d-emerald flex items-center justify-center gap-2 whitespace-nowrap">
-                                <i class="fa-solid fa-file-import"></i>
-                                <span>Importa Quiz</span>
                             </button>
                             <button onclick="navigateTo('creator')" class="flex-1 sm:flex-initial px-5 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm sm:text-base btn-3d btn-3d-amber flex items-center justify-center gap-2 whitespace-nowrap">
                                 <i class="fa-solid fa-plus-circle"></i>
@@ -1496,7 +1257,7 @@
                             <i class="fa-solid fa-table-cells text-indigo-600"></i>
                             <span>Questionari Disponibili (${filtered.length})</span>
                         </h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Seleziona un tabellone per configurare le squadre da 2 a 10</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Seleziona un tabellone per configurare le squadre (da 2 a 5)</p>
                     </div>
 
                     <div class="relative w-full sm:w-80">
@@ -1518,7 +1279,7 @@
                             <i class="fa-solid fa-folder-open"></i>
                         </div>
                         <h3 class="text-xl font-bold text-slate-700 mb-1">Nessun questionario trovato</h3>
-                        <p class="text-slate-500 text-sm mb-5">Prova a cambiare parola chiave, importa un codice oppure crea un nuovo tabellone.</p>
+                        <p class="text-slate-500 text-sm mb-5">Prova a cambiare parola chiave oppure crea un nuovo tabellone.</p>
                         <button onclick="state.searchQuery=''; renderApp();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Mostra tutti</button>
                     </div>
                 ` : `
@@ -1860,7 +1621,7 @@
                     <!-- PULSANTE PUBBLICA QUESTIONARIO -->
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
                         <div class="text-sm text-slate-500">
-                            Una volta pubblicato, riceverai il <strong>Codice Quiz Portatile</strong> da incollare in <strong>Importa</strong>.
+                            Una volta pubblicato, riceverai il <strong>link</strong> da condividere per giocare al quiz.
                         </div>
                         <button onclick="publishCreatorBoard()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-base btn-3d btn-3d-emerald flex items-center justify-center gap-2 shrink-0">
                             <i class="fa-solid fa-rocket"></i>
@@ -1917,17 +1678,14 @@
                 showToast(err.message, 'error');
                 return;
             }
-            const code = await encodeBoardToCode(newBoard);
-            showToast('Tabella salvata! Link: ' + getBaseUrl() + '?quiz=' + saved.id, 'success');
-
             SFX.fanfare();
             launchConfetti();
             initCreatorState();
-            openCreatedCodeModal(code);
+            openCreatedModal(getBaseUrl() + '?quiz=' + saved.id);
         }
 
         /* ==========================================================================
-           9. VISTA CONFIGURAZIONE SQUADRE (DA 2 A 10 SQUADRE)
+           9. VISTA CONFIGURAZIONE SQUADRE (DA 2 A 5 SQUADRE)
            ========================================================================== */
         function openSetup(boardId, pushUrl = true) {
             const board = state.boards.find(b => b.id === boardId);
@@ -1937,7 +1695,7 @@
             state.setup.boardId = boardId;
             state.setup.numTeams = 3;
             state.setup.startingTeamIndex = 0;
-            state.setup.teams = TEAM_PRESETS.slice(0, 10).map((preset, idx) => ({
+            state.setup.teams = TEAM_PRESETS.map((preset, idx) => ({
                 ...preset,
                 customName: preset.name,
                 index: idx
@@ -1982,14 +1740,14 @@
                             </div>
                         </div>
 
-                        <!-- STEP 1: QUANTE SQUADRE? (2 - 10) -->
+                        <!-- STEP 1: QUANTE SQUADRE? (2 - 5) -->
                         <div class="mt-6">
                             <label class="block text-sm font-bold text-slate-700 mb-3 flex items-center justify-between">
-                                <span>1. Quante squadre partecipano? (Min 2 - Max 10)</span>
+                                <span>1. Quante squadre partecipano? (Min 2 - Max 5)</span>
                                 <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">${state.setup.numTeams} Squadre</span>
                             </label>
-                            <div class="grid grid-cols-5 sm:grid-cols-9 gap-2">
-                                ${[2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => `
+                            <div class="grid grid-cols-4 gap-2">
+                                ${[2, 3, 4, 5].map(num => `
                                     <button type="button" onclick="setSetupTeamCount(${num})" class="py-3 rounded-2xl font-display font-bold text-lg transition-all ${state.setup.numTeams === num ? 'bg-indigo-600 text-white shadow-md scale-105' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
                                         ${num}
                                     </button>
@@ -2489,103 +2247,19 @@
         }
 
         /* ==========================================================================
-           13. MODALI CODICE POST-CREAZIONE, IMPORTAZIONE & CONFERMA
+           13. MODALI POST-CREAZIONE & CONFERMA
            ========================================================================== */
-        function openCreatedCodeModal(code) {
-            document.getElementById('created-portable-code').value = code;
+        function openCreatedModal(link) {
+            document.getElementById('created-quiz-link').value = link;
             const modal = document.getElementById('created-code-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        function closeCreatedCodeModal() {
+        function closeCreatedModal() {
             const modal = document.getElementById('created-code-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        function openImportModal() {
-            SFX.click();
-            state.parsedImportBoard = null;
-            document.getElementById('import-text-input').value = '';
-            document.getElementById('import-file-input').value = '';
-            const preview = document.getElementById('import-preview-box');
-            preview.classList.add('hidden');
-            document.getElementById('import-confirm-btn').disabled = true;
-
-            const modal = document.getElementById('import-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeImportModal() {
-            const modal = document.getElementById('import-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function previewImportInput() {
-            const raw = document.getElementById('import-text-input').value;
-            const preview = document.getElementById('import-preview-box');
-            const confirmBtn = document.getElementById('import-confirm-btn');
-
-            if (!raw.trim()) {
-                state.parsedImportBoard = null;
-                preview.classList.add('hidden');
-                confirmBtn.disabled = true;
-                return;
-            }
-
-            try {
-                const board = await decodeBoardFromInput(raw);
-                state.parsedImportBoard = board;
-                const numCats = board.categories.length;
-                const numQs = board.categories.reduce((acc, c) => acc + c.questions.length, 0);
-
-                preview.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-950';
-                preview.innerHTML = `
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase text-emerald-600 mb-1">
-                        <i class="fa-solid fa-circle-check"></i> Questionario Riconosciuto
-                    </div>
-                    <h4 class="font-display font-bold text-lg">${escapeHtml(board.title)}</h4>
-                    <p class="text-xs text-emerald-800 mt-0.5">Autore: <strong>${escapeHtml(board.author)}</strong> • ${numCats} Categorie • ${numQs} Domande</p>
-                `;
-                preview.classList.remove('hidden');
-                confirmBtn.disabled = false;
-            } catch (err) {
-                state.parsedImportBoard = null;
-                preview.className = 'rounded-2xl p-3.5 border border-rose-200 bg-rose-50 text-rose-800 text-xs font-semibold';
-                preview.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> ${escapeHtml(err.message)}`;
-                preview.classList.remove('hidden');
-                confirmBtn.disabled = true;
-            }
-        }
-
-        function handleImportFile(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                document.getElementById('import-text-input').value = e.target.result;
-                previewImportInput();
-            };
-            reader.readAsText(file);
-        }
-
-        async function confirmImportBoard() {
-            if (!state.parsedImportBoard) return;
-            let saved;
-            try {
-                saved = await saveCustomBoard(state.parsedImportBoard);
-            } catch (err) {
-                SFX.wrong();
-                showToast(err.message, 'error');
-                return;
-            }
-            SFX.correct();
-            closeImportModal();
-            showToast(`"${saved.title}" importato nella tua libreria!`, 'success');
-            navigateTo('home');
         }
 
         function openConfirmModal(title, desc, onConfirm) {
