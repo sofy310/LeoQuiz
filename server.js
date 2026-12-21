@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
 const { Pool } = require('pg');
+const { exportQuestions } = require('./scripts/export-csv');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -141,4 +142,10 @@ app.delete('/api/boards/:id', writeLimiter, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`LeoQuiz attivo sulla porta ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`LeoQuiz attivo sulla porta ${PORT}`);
+  // Scan all'avvio: salva tutte le domande del database in backup/domande.csv
+  exportQuestions(pool)
+    .then(({ count, file }) => console.log(`Backup CSV: ${count} domande salvate in ${file}`))
+    .catch((err) => console.error('Backup CSV fallito:', err.message));
+});

@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "migrate": "node scripts/migrate.js"
+    "migrate": "node scripts/migrate.js",
+    "export": "node scripts/export-csv.js"
   },
   "dependencies": {
     "@neon/config": "^1.18.1",
